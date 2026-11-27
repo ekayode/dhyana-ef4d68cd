@@ -256,11 +256,24 @@ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ---------- screens ---------- */
 let catSel="All";
+// Line icons for the practice tiles: one simple picture of what each practice is.
+const PICON={
+  chakras:'<rect x="14.6" y="3" width="2.8" height="26" rx="1.4" fill="rgba(255,255,255,.35)" stroke="none"/><circle cx="16" cy="4.5" r="2.3" fill="#b38cf0" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="8.3" r="2.3" fill="#8c8ff5" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="12.1" r="2.3" fill="#6fb8f0" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="15.899999999999999" r="2.3" fill="#7fd49a" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="19.7" r="2.3" fill="#f5d76e" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="23.5" r="2.3" fill="#f5a35c" stroke="#fff" stroke-width=".8"/><circle cx="16" cy="27.299999999999997" r="2.3" fill="#f27a6e" stroke="#fff" stroke-width=".8"/>',
+  nidra:'<path d="M5.5 14.5c2.8 3.8 6.5 5.6 10.5 5.6s7.7-1.8 10.5-5.6"/><path d="M8.6 18.2l-1.6 2.4M12.4 19.8l-.7 2.8M19.6 19.8l.7 2.8M23.4 18.2l1.6 2.4"/><path d="M20 6h4l-4 4h4" stroke-width="1.3"/>',
+  kriya:'<circle fill="#fff" stroke="none" cx="16" cy="7" r="3"/><path fill="#fff" stroke="none" d="M16 11c-3.4 0-5.4 2.6-5.6 6.4L10 21.3c-2.6.6-4.4 1.7-5 3.3-.3.8.3 1.7 1.2 1.7h19.6c.9 0 1.5-.9 1.2-1.7-.6-1.6-2.4-2.7-5-3.3l-.4-3.9C21.4 13.6 19.4 11 16 11z"/>',
+  metta:'<path d="M16 22.5s-6-3.6-6-7.9a3 3 0 0 1 6-1.4 3 3 0 0 1 6 1.4c0 4.3-6 7.9-6 7.9z"/><path d="M5.5 11.5a11.5 11.5 0 0 1 3-5M26.5 11.5a11.5 11.5 0 0 0-3-5M4.8 20.5a11.5 11.5 0 0 0 3 4.5M27.2 20.5a11.5 11.5 0 0 1-3 4.5" opacity=".7"/>',
+  vipassana:'<circle cx="16" cy="9" r="2.4"/><path d="M16 12.5v7M12 15l4-1.5 4 1.5M13.5 25l2.5-5.5 2.5 5.5"/><ellipse cx="16" cy="16" rx="10.5" ry="13" stroke-dasharray="2.2 2.6" opacity=".8"/>',
+  sohum:'<path fill="rgba(255,255,255,.4)" stroke="none" d="M3.5 16c2.1-5.3 4.2-5.3 6.3 0s4.2 5.3 6.2 0 4.2-5.3 6.3 0 4.1 5.3 6.2 0v6.5h-25z"/><path d="M3.5 16c2.1-5.3 4.2-5.3 6.3 0s4.2 5.3 6.2 0 4.2-5.3 6.3 0 4.1 5.3 6.2 0"/><path d="M3.5 22.5h25M3.5 9.5h25" opacity=".35"/>',
+  trataka:'<circle fill="rgba(255,255,255,.4)" stroke="none" cx="16" cy="10" r="7.5"/><path d="M16 3.5c2.6 3.1 3.6 5.2 3.6 7.1a3.6 3.6 0 0 1-7.2 0c0-1.9 1-4 3.6-7.1z"/><path d="M16 11.5v3.5"/><rect x="11.5" y="15" width="9" height="13" rx="1.5"/>',
+  breath:'<circle fill="rgba(255,255,255,.4)" stroke="none" cx="16" cy="16" r="12.5"/><path d="M4 11.5h14a3.5 3.5 0 1 0-3.5-3.5M4 16.5h20a3.5 3.5 0 1 1-3.5 3.5M4 21.5h9"/>'
+};
+// Icons draw in the tile's colour (currentColor), so they suit light and dark themes.
+const picon=id=>PICON[id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${PICON[id].replace(/fill="rgba\(255,255,255,(\.\d+)\)"/g,(_,a)=>`fill="currentColor" fill-opacity="${(a*.55).toFixed(2)}"`).replace(/fill="#fff"/g,'fill="currentColor"')}</svg>`:"";
 function renderPractices(){
   const all=[{id:"chakras",name:"Seven chakras",sub:"A pool for each weekday",c:"#c2413a",category:"Energy"},...ORDER.map(id=>PR[id]),{id:"breath",name:"Breathwork",c:BW_C.Relaxing,category:"Breath"}];
   const cats=["All",...new Set(all.map(p=>p.category).filter(Boolean))];
   $("cats").innerHTML=cats.map(c=>`<button data-cat="${c}" aria-pressed="${c===catSel}">${c}</button>`).join("");
-  $("practices").innerHTML=all.filter(p=>catSel==="All"||p.category===catSel).map(p=>`<button class="prac" style="--c:${p.c}" data-id="${p.id}" aria-pressed="${prefs.practice===p.id}"><i aria-hidden="true"></i><span>${esc(p.name)}</span><small>${esc(p.category||"")}</small></button>`).join("");
+  $("practices").innerHTML=all.filter(p=>catSel==="All"||p.category===catSel).map(p=>`<button class="prac" style="--c:${p.c}" data-id="${p.id}" aria-pressed="${prefs.practice===p.id}"><i aria-hidden="true">${picon(p.id)}</i><span>${esc(p.name)}</span><small>${esc(p.category||"")}</small></button>`).join("");
 }
 function renderDays(){
   $("days").innerHTML=DAYS.map((d,i)=>`<button class="day${i===todayIdx?" today":""}" style="--c:${d.c}" aria-pressed="${i===cur}" data-i="${i}"><small>${d.short}</small><i class="dot"></i><span>${d.el}</span></button>`).join("");

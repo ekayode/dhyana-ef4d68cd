@@ -50,13 +50,17 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--chakra);outli
 .cats button{appearance:none;flex:none;border:0;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:500;cursor:pointer;background:var(--sunk);color:var(--muted)}
 .cats button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 .practices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.prac{appearance:none;position:relative;border:0;height:150px;border-radius:18px;overflow:hidden;padding:10px;cursor:pointer;text-align:left;color:#fff;
-  display:flex;flex-direction:column;justify-content:flex-end;gap:1px;transition:transform .2s ease;
-  background:radial-gradient(70% 50% at 50% 40%,color-mix(in srgb,var(--c) 45%,#fff),transparent 70%),linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,#0b0b12))}
-.prac i{position:absolute;left:50%;top:38%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c) 45%,#fff) 60%,transparent 72%)}
+.prac{appearance:none;position:relative;border:0;height:150px;border-radius:18px;overflow:hidden;padding:10px;cursor:pointer;text-align:left;color:var(--fg);
+  display:flex;flex-direction:column;justify-content:flex-end;gap:1px;transition:transform .2s ease;box-shadow:0 1px 3px rgba(0,0,0,.07);
+  --ic:color-mix(in srgb,var(--c) 88%,#000);
+  background:radial-gradient(70% 50% at 50% 38%,var(--surface),transparent 70%),linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--c) 22%,var(--surface)))}
+.prac i{position:absolute;left:50%;top:38%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;display:grid;place-items:center;color:var(--ic);
+  background:color-mix(in srgb,var(--surface) 75%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+.prac i svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .prac{--ic:color-mix(in srgb,var(--c) 60%,#fff)}}
+:root[data-theme="dark"] .prac{--ic:color-mix(in srgb,var(--c) 60%,#fff)}
 .prac span{position:relative;font-size:13px;font-weight:600;line-height:1.25}
-.prac small{position:relative;font-size:11px;opacity:.8}
+.prac small{position:relative;font-size:11px;color:var(--muted)}
 .prac[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--c)}
 .prac:active{transform:scale(.97)}
 
