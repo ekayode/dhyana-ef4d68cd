@@ -16,7 +16,8 @@
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+/* iPhone home-screen apps: on a page shorter than the screen, a bar pinned to the bottom floats up by the status bar height. A page at least that much taller keeps it down. */
+html{-webkit-text-size-adjust:100%;min-height:calc(100% + env(safe-area-inset-top,0px))}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;
   -webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;
   padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));

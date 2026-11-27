@@ -410,10 +410,17 @@ let deviceVoice=null;
 function pickVoice(){if(!canSpeak)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
   deviceVoice=vs.find(v=>/Samantha|Daniel|Google UK English Male|Karen|Moira|Serena/i.test(v.name))||vs[0]||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function playClip(id,doneFn){
+let voiceGen=0; // goes up whenever the voice is stopped, so a line still waiting for its recording is dropped
+function playClip(id,doneFn,waited){
   doneFn=doneFn||(()=>{});
   if(!prefs.voice){doneFn();return}
   const buf=buffers[id];
+  // The recording exists but hasn't arrived yet (slow connection): wait up to 8 seconds for it rather than switch to the phone's voice.
+  if(!waited&&CLIPS&&CLIPS.clips[id]&&!(buf&&buf!=="loading")){
+    if(!buf)loadClips([id]);const gen=voiceGen,t0=Date.now();
+    const wait=()=>{if(gen!==voiceGen)return;const b=buffers[id];
+      if(b==="loading"&&Date.now()-t0<8000){setTimeout(wait,150);return}playClip(id,doneFn,true)};
+    wait();return}
   if(buf&&buf!=="loading"){const c=ac(),s=c.createBufferSource(),g=c.createGain();g.gain.value=1;s.buffer=buf;s.connect(g).connect(c.destination);
     // If the audio is stalled, onended never fires; the timeout keeps one stuck line from silencing the rest.
     let fired=false;const fin=()=>{if(!fired&&curSrc===s){fired=true;curSrc=null;doneFn()}};
@@ -435,7 +442,7 @@ function nextLine(){
 }
 // Pausing keeps the interrupted line and everything queued after it, so Resume can pick up where the guru left off.
 function holdVoice(){heldLines=[...(curLine?[curLine]:[]),...voiceQ];stopVoice()}
-function stopVoice(){voiceQ.length=0;clearTimeout(gapTimer);speaking=false;curLine=null;
+function stopVoice(){voiceGen++;voiceQ.length=0;clearTimeout(gapTimer);speaking=false;curLine=null;
   if(curSrc){const s=curSrc;curSrc=null;try{s.stop()}catch(e){}}try{speechSynthesis.cancel()}catch(e){}}
 // Breath pacing waits for the breath's spoken introduction to finish.
 function onVoiceIdle(){const seg=segs[segI];if(seg&&seg.pattern&&seg.paceFrom==null&&running)seg.paceFrom=segElapsed+.5}
