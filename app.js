@@ -7,7 +7,7 @@ let cur=0, segs=[], segI=-1, segElapsed=0, running=false, inSession=false, done=
 // mode: guided | silent. time: minutes chosen on Home per practice (0 = the practice's own length). defTime: the Settings default for every practice.
 // goal: days per week. settle: seconds after Begin (null = the content default). theme: auto (light 6 am to 6 pm, dark otherwise) | light | dark.
 // name: what the greeting calls you. welcomed: the first-open name screen has been seen.
-const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"auto",name:"",welcomed:false,bwVoice:true,bwSaved:[],scene:"shuffle"};
+const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"auto",name:"",welcomed:false,bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
 try{const p=JSON.parse(localStorage.getItem("sp-prefs")||"{}");Object.assign(prefs,p);delete prefs.len;prefs.time=prefs.time||{}}catch(e){}
 const DAY_FROM=6,NIGHT_FROM=18; // Automatic: light from 6 am, dark from 6 pm
 function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=DAY_FROM&&h<NIGHT_FROM?"light":"dark"):prefs.theme;
@@ -249,7 +249,7 @@ function weekSummary(){const h=histLoad(),d=new Date(),lines=[];let days=0,mins=
   return `My meditation week: ${days} of 7 days, ${Math.round(mins)} minutes, ${streak(h)}-day streak, ${fmtK(karmaOf(h).total)} karma.\n${lines.join("  ")}\nSit with me: ${location.origin+location.pathname}`}
 function greet(){const h=new Date().getHours();$("hello").textContent=h<5?"Good night":h<12?"Good morning":h<18?"Good afternoon":"Good evening"}
 function savePrefs(){try{localStorage.setItem("sp-prefs",JSON.stringify(prefs))}catch(e){}}
-function syncToggles(){const can=!!CLIPS||canSpeak;$("tVoice").setAttribute("aria-pressed",prefs.voice&&can);$("tTones").setAttribute("aria-pressed",prefs.tones);
+function syncToggles(){const can=!!CLIPS||canSpeak;$("tVoice").setAttribute("aria-pressed",prefs.voice&&can);$("tTones").setAttribute("aria-pressed",prefs.tones);$("tMusic").setAttribute("aria-pressed",prefs.music);
   if(!can){$("tVoice").disabled=true;$("voiceNote").textContent="Voice guidance isn't available on this device. You'll get bells and breath tones only."}}
 const fmtDur=s=>s<60?`${s} sec`:s>=3600?minLabel(s):s%60?`${Math.floor(s/60)} min ${s%60} sec`:`${s/60} min`;
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
@@ -435,7 +435,7 @@ function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0}
   const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;
   if(s.bell)bell(1);$("sitStep").textContent=segs.length>1?`Step ${i+1} of ${segs.length}`:s.name}
 function begin(){
-  wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];
+  wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   $("sit").hidden=false;$("sitLive").hidden=false;$("paused").hidden=true;$("sitStep").textContent="Settling";
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
@@ -461,7 +461,7 @@ function tick(){
     }
   }
 }
-function finish(){stop();stopVoice();inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided())setTimeout(()=>playClip(clipId("complete")),4200);
+function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided())setTimeout(()=>playClip(clipId("complete")),4200);
   const k0=karmaOf().total,b0=new Set(earned());
   histAdd(bw?"breath":prefs.practice,Math.round(total()/30)/2,bw&&bw.id);
   const p=bw?null:P();if(p){logSit(p);render()}done=true;drawClock();showCount();
@@ -471,15 +471,16 @@ function finish(){stop();stopVoice();inSession=false;bell(3);$("bwCue").hidden=t
   setTimeout(()=>{$("sit").hidden=true;$("sitReward").hidden=true;bwEnd();if(fresh.length)toast(`New badge: ${fresh.map(b=>b.name).join(", ")}`)},fresh.length?10000:7500)}
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4500)}
 function stop(){running=false;clearInterval(timer);timer=null;try{wake&&wake.release()}catch(e){}wake=null}
-function pause(why){if(!running)return;stop();holdVoice();$("sitLive").hidden=true;$("paused").hidden=false;
+function pause(why){if(!running)return;stop();holdVoice();musicStop(1.5);$("sitLive").hidden=true;$("paused").hidden=false;
   const s=segI<0?"settling":`step ${segI+1}, ${segs[segI].name}`;$("pausedNote").textContent=(why||"Paused")+` during ${s}`}
 
 $("begin").onclick=begin;
 $("sit").onclick=e=>{if(e.target.closest("#paused"))return;pause()};
-$("resume").onclick=()=>{wakeAudio();$("paused").hidden=true;$("sitLive").hidden=false;run();keepAwake();
+$("resume").onclick=()=>{wakeAudio();if(prefs.music)musicStart(ac());$("paused").hidden=true;$("sitLive").hidden=false;run();keepAwake();
   const held=heldLines;heldLines=[];if(held.length)setTimeout(()=>{if(running)speak(held)},800)};
-$("end").onclick=()=>{stop();stopVoice();heldLines=[];inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
+$("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
 $("tVoice").onclick=()=>{prefs.voice=!prefs.voice;savePrefs();syncToggles()};
+$("tMusic").onclick=()=>{prefs.music=!prefs.music;savePrefs();syncToggles()};
 $("tTones").onclick=()=>{prefs.tones=!prefs.tones;savePrefs();syncToggles()};
 $("test").onclick=()=>{ac();loadClips(["common-test"]);bell(1);setTimeout(()=>tone("in",3),600);setTimeout(()=>tone("out",3),3700);
   setTimeout(()=>{stopVoice();speak(["common-test"])},900)};

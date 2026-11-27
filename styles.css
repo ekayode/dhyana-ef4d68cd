@@ -448,7 +448,12 @@ dialog .sheet:focus,dialog:focus{outline:0}
 #sit.day:not(.bw) .sitDial{width:auto;height:auto;margin:0}
 #sit.day:not(.bw) .sitDial svg,#sit.day:not(.bw) .sitDial .glow{display:none}
 #sit.day:not(.bw) .sitDial .time{position:static}
-#sitArt{margin-bottom:22px}
+#sitArt{margin-bottom:22px;animation:artIn 9s ease-in-out 2s both}
+/* Nothing arrives suddenly: the sky fades up over 4 s, then the drawing over 9 s. */
+#sit.day{animation:sitIn 4s ease-in-out both}
+#sit.day #scene{animation:sitIn 6s ease-in-out both}
+@keyframes sitIn{from{opacity:0}to{opacity:1}}
+@keyframes artIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #sitArt svg{display:block;width:min(300px,78vw);height:auto;max-height:40vh}
 #sit[data-scene=steps] #sitArt svg{width:min(390px,100vw);margin:0 -16px}
 #sit[data-scene=lotus] #sitArt svg{width:min(320px,84vw)}
@@ -456,13 +461,13 @@ dialog .sheet:focus,dialog:focus{outline:0}
 #sitArt .chest{transform-box:fill-box;transform-origin:50% 100%;animation:gChest 9s ease-in-out infinite}
 #sitArt .head{transform-box:fill-box;transform-origin:50% 100%;animation:gHead 9s ease-in-out infinite}
 #sitArt .halo{transform-box:fill-box;transform-origin:center;animation:gHalo 9s ease-in-out infinite}
-#sitArt .peek{opacity:0;animation:gPeek 28s linear infinite}
-#sitArt .shut{animation:gShut 28s linear infinite}
+#sitArt .peek{opacity:0;animation:gPeek 75s ease-in-out infinite}
+#sitArt .shut{animation:gShut 75s ease-in-out infinite}
 @keyframes gChest{0%,100%{transform:scale(1,1)}45%{transform:scale(1.035,1.05)}}
 @keyframes gHead{0%,100%{transform:translateY(0)}45%{transform:translateY(-4px)}}
 @keyframes gHalo{0%,100%{transform:scale(.92);opacity:.5}45%{transform:scale(1.06);opacity:1}}
-@keyframes gPeek{0%,88%,93%,100%{opacity:0}89%,92%{opacity:1}}
-@keyframes gShut{0%,88%,93%,100%{opacity:1}89%,92%{opacity:0}}
+@keyframes gPeek{0%,93%,98.5%,100%{opacity:0}94.5%,97%{opacity:1}}
+@keyframes gShut{0%,93%,98.5%,100%{opacity:1}94.5%,97%{opacity:0}}
 /* Steps: one step per seventh of the session */
 #sitArt .walker{transform:translate(calc(var(--s,0) * 42px),calc(var(--s,0) * -34px));transition:transform 2.5s ease-in-out}
 #sitArt .bob{transform-box:fill-box;transform-origin:50% 100%;animation:sBob 2.4s ease-in-out infinite}
