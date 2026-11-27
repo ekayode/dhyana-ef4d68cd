@@ -498,3 +498,6 @@ dialog .sheet:focus,dialog:focus{outline:0}
 #scene .bird{animation:sBird 40s linear infinite}
 @keyframes sBird{from{transform:translate(-60px,20px)}to{transform:translate(440px,-40px)}}
 @media (prefers-reduced-motion: reduce){#scene *,#sitArt *{animation:none!important}}
+.bwTile .bwIcon{flex:1;min-height:0;width:100%;fill:none;stroke:color-mix(in srgb,var(--c) 85%,#000);color:color-mix(in srgb,var(--c) 85%,#000);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bwTile .bwIcon{stroke:color-mix(in srgb,var(--c) 60%,#fff);color:color-mix(in srgb,var(--c) 60%,#fff)}}
+[data-theme="dark"] .bwTile .bwIcon{stroke:color-mix(in srgb,var(--c) 60%,#fff);color:color-mix(in srgb,var(--c) 60%,#fff)}
