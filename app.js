@@ -125,11 +125,6 @@ function histAdd(id,mins,ex){const h=histLoad(),k=dateKey();(h[k]=h[k]||[]).push
 function addPast(id,d,mins){const h=histLoad(),k=keyOf(d);(h[k]=h[k]||[]).push([id,mins,d.getHours()]);h[k].sort((a,b)=>(a[2]??-1)-(b[2]??-1));
   try{localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}
   if(PR[id]){const s=progLoad(PR[id]);s.cycle=s.cycle||PR[id].defaultCycle;s.log=s.log||{};s.log[k]=(s.log[k]||0)+1;progSave(PR[id],s)}}
-// One time only: sits lost when the app moved to its new address, as remembered. Times and the chakra lengths are estimates.
-function restoreSits(){try{if(localStorage.getItem("sp-restored-1"))return;
-  [["chakras",2026,9,29,8,12],["chakras",2026,9,30,8,12],["nidra",2026,9,30,21,15],["chakras",2026,10,2,8,12]].forEach(([id,y,m,day,hr,mins])=>{
-    const d=new Date(y,m,day,hr);if(!(histLoad()[keyOf(d)]||[]).some(e=>e[0]===id))addPast(id,d,mins)});
-  localStorage.setItem("sp-restored-1","1")}catch(e){}}
 function streak(h=histLoad()){const d=new Date();if(!h[keyOf(d)])d.setDate(d.getDate()-1);let n=0;while(h[keyOf(d)]){n++;d.setDate(d.getDate()-1)}return n}
 const pColor=id=>id==="chakras"?"#c2413a":id==="breath"?BW_C.Relaxing:(PR[id]&&PR[id].c)||"#888";
 const pName=id=>id==="chakras"?"Seven chakras":id==="breath"?"Breathwork":(PR[id]&&PR[id].name)||id;
@@ -734,7 +729,6 @@ Promise.all([
   DATA=data;DAYS=data.days;SETTLE=prefs.settle||data.settleSeconds||10;QUOTES=daily;CLIPS=clips&&clips.clips?clips:null;
   practices.forEach(p=>PR[p.id]=p);ORDER=practices.map(p=>p.id);
   if(prefs.practice!=="chakras"&&!PR[prefs.practice])prefs.practice="chakras";
-  restoreSits();
   todayIdx=DAYS.findIndex(d=>d.dow===new Date().getDay());cur=todayIdx;
   greet();showCount();syncToggles();go((location.hash||"").slice(1));
   hideSplash();
