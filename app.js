@@ -512,7 +512,7 @@ $("restart").onclick=()=>{const p=P();if(!p||!confirm(`Start ${p.name} over from
 $("timeSel").onchange=e=>{prefs.time[prefs.practice]=+e.target.value;savePrefs();render()};
 $("karmaBtn").onclick=()=>{go("calendar");$("karma").scrollIntoView({block:"start"})};
 /* ---------- breathwork: one breathing exercise as the whole sit ---------- */
-const BW_C={Relaxing:"#4f7fb5",Balancing:"#2f8f83",Energizing:"#d0782a",Deepening:"#7b6fc0"};
+const BW_C={Relaxing:"#3b7dd8",Balancing:"#12a08f",Energizing:"#ee7a1f",Deepening:"#7a5ae0"};
 const BW_GOALS=[["all","All",""],
   ["calm","Stressed",'<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/>'],
   ["energy","Tired",'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'],
@@ -586,7 +586,7 @@ function bwResults(){const tried=bwTried(),list=bwMatch(tried),n=bwSelCount();
   $("bwActive").innerHTML=BW_SHEET.flatMap(f=>bwSel[f.key].map(v=>`<button data-key="${f.key}" data-v="${v}" aria-label="Remove ${f.opts.find(o=>o[0]===v)[1]}">${f.opts.find(o=>o[0]===v)[1]}<i aria-hidden="true">×</i></button>`)).join("");
   const LEVELS_ORDER=["Beginner","Intermediate","Advanced"];
   $("bwList").innerHTML=list.length?Object.keys(BW_C).map(g=>{const rows=list.filter(x=>x.group===g).sort((a,b)=>LEVELS_ORDER.indexOf(a.level)-LEVELS_ORDER.indexOf(b.level));
-    return rows.length?`<h2 class="bwHead"><i style="--c:${BW_C[g]}"></i>${g}<small>${rows.length}</small></h2>`+rows.map(x=>`<article class="bwRow" style="--c:${BW_C[x.group]}"><button class="bwMain" data-bw="${x.id}"><span class="bwTile">${BWICON[x.id]?`<svg class="bwIcon" viewBox="0 0 32 32" aria-hidden="true">${BWICON[x.id]}</svg>`:bwShape(x,64,bwDigits(x)?30:44)}<small>${bwDigits(x)}</small></span><span class="bwTxt"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em><span class="bwLvl" data-l="${LEVELS_ORDER.indexOf(x.level)}" aria-hidden="true"><i></i><i></i><i></i></span>${x.level}${tried.has(x.id)?" · Done before":""}</em></span></button><button class="bwSave" data-save="${x.id}" aria-pressed="${prefs.bwSaved.includes(x.id)}" aria-label="Save ${esc(x.name)}">${bwBook}</button></article>`).join(""):""}).join(""):
+    return rows.length?`<h2 class="bwHead"><i style="--c:${BW_C[g]}"></i>${g}<small>${rows.length}</small></h2>`+rows.map((x,i)=>`<article class="bwRow" style="--c:${BW_C[x.group]};--i:${Math.min(i,8)};--t:${Math.min(Math.max(x.pattern.reduce((a,p)=>a+p[1],0),5),16)}s"><button class="bwMain" data-bw="${x.id}"><span class="bwTile">${BWICON[x.id]?`<svg class="bwIcon" viewBox="0 0 32 32" aria-hidden="true">${BWICON[x.id]}</svg>`:bwShape(x,64,bwDigits(x)?30:44)}<small>${bwDigits(x)}</small></span><span class="bwTxt"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em><span class="bwLvl" data-l="${LEVELS_ORDER.indexOf(x.level)}" aria-hidden="true"><i></i><i></i><i></i></span>${x.level}${tried.has(x.id)?" · Done before":""}</em></span></button><button class="bwSave" data-save="${x.id}" aria-pressed="${prefs.bwSaved.includes(x.id)}" aria-label="Save ${esc(x.name)}">${bwBook}</button></article>`).join(""):""}).join(""):
     `<div class="bwEmpty"><b>Nothing fits all of that</b><p class="note">Try removing a filter.</p></div>`}
 function bwClearAll(){bwGoal="all";bwQ="";$("bwSearch").value="";BW_FILTERS.forEach(f=>bwSel[f.key]=[]);renderBreath()}
 function bwToggleSave(id){const s=prefs.bwSaved,i=s.indexOf(id);if(i<0)s.push(id);else s.splice(i,1);savePrefs();bwResults();

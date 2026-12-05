@@ -1,7 +1,7 @@
 /* Layout: practice picker, one "today" card, a few options, two folded details, a sticky Begin button.
    During the sit, a black eyes-closed screen. --chakra is the current practice's colour, set from app.js. */
 :root{
-  --bg:#f5f1ea; --surface:#fffdf9; --sunk:#efe9df; --fg:#24211d; --muted:#767066; --line:#e7e0d4; --paper:#fffffc;
+  --bg:#f5f1ea; --surface:#fffdf9; --sunk:#efe9df; --fg:#24211d; --muted:#767066; --line:#e7e0d4; --paper:#fffffc; --page:#fffefb;
   --chakra:#c2413a; --karma:#c08a2e;
   --display:"Fraunces","Iowan Old Style",Georgia,serif;
   --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
@@ -9,9 +9,9 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20;
+  --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214;
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 12px 30px -14px rgb(0 0 0 / .6); color-scheme:dark } }
-:root[data-theme="dark"]{ --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20;
+:root[data-theme="dark"]{ --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214;
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 12px 30px -14px rgb(0 0 0 / .6); color-scheme:dark }
 
 *{box-sizing:border-box}
@@ -546,3 +546,39 @@ dialog .sheet:focus,dialog:focus{outline:0}
 #bwSheet .seg button:active,#bwSheet .iconbtn:active,#bwSheet .bwPrevBtn:active,#bwSheet #bwBegin:active{transform:scale(.94)}
 #bwSheet .seg button[aria-pressed="true"]{animation:bwPop .35s ease-out}
 @media (prefers-reduced-motion: reduce){#bwSheet *,#bwSheet .sheet>*{animation:none!important;transition:none!important}#bwSheet .bwSheetViz{transform:none!important}}
+
+/* Breathe page: a near-white page, each group's colour on the cards, icons, chips and lines, and gentle motion. */
+body[data-page="breath"]{--bg:var(--page)}
+#pBreath .bwRow{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--c) 22%,transparent);
+  box-shadow:0 6px 18px -10px color-mix(in srgb,var(--c) 45%,transparent);animation:bwRise .5s calc(var(--i,0)*45ms) cubic-bezier(.2,.8,.2,1) backwards;transition:transform .15s}
+#pBreath .bwRow:active{transform:scale(.98)}
+#pBreath .bwTile{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 9%,transparent));
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 25%,transparent)}
+#pBreath .bwTile svg{color:var(--c);stroke:var(--c);animation:bwBreathe var(--t,8s) ease-in-out infinite;transform-origin:center}
+#pBreath .bwTxt em,#pBreath .bwTile small{color:var(--c)}
+#pBreath .bwSave{color:color-mix(in srgb,var(--c) 70%,var(--muted))}
+#pBreath .bwHead i{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);animation:bwDot 3s ease-in-out infinite}
+@keyframes bwBreathe{0%,100%{transform:scale(.9)}40%{transform:scale(1.1)}}
+@keyframes bwDot{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 10%,transparent)}}
+@keyframes bwSheen{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
+#pBreath .bwPick{background-size:180% 180%;animation:bwSheen 12s ease-in-out infinite;box-shadow:0 16px 34px -16px color-mix(in srgb,var(--c) 75%,transparent)}
+#pBreath .label{color:color-mix(in srgb,#7a5ae0 55%,var(--fg))}
+/* Mood chips: each its own colour. */
+#bwGoals button:nth-child(1){--g:#3d3a36}#bwGoals button:nth-child(2){--g:#3b7dd8}#bwGoals button:nth-child(3){--g:#ee7a1f}
+#bwGoals button:nth-child(4){--g:#12a08f}#bwGoals button:nth-child(5){--g:#7a5ae0}#bwGoals button:nth-child(6){--g:#d9468a}
+#bwGoals button:nth-child(7){--g:#c99a12}#bwGoals button:nth-child(n+8){--g:#4b9b3d}
+#pBreath #bwGoals button{background:color-mix(in srgb,var(--g) 11%,var(--paper));color:color-mix(in srgb,var(--g) 85%,var(--fg));transition:background .25s,color .25s,transform .15s}
+#pBreath #bwGoals button svg{stroke:var(--g)}
+#pBreath #bwGoals button[aria-pressed="true"]{background:var(--g);color:#fff;animation:bwPop .35s ease-out}
+#pBreath #bwGoals button[aria-pressed="true"] svg{stroke:#fff}
+/* Levels: green, amber, purple. */
+#bwLevels button:nth-child(1){--g:#2f9e5b}#bwLevels button:nth-child(2){--g:#e0901a}#bwLevels button:nth-child(3){--g:#7a5ae0}
+#pBreath #bwLevels button{border:1.5px solid color-mix(in srgb,var(--g) 40%,transparent);color:color-mix(in srgb,var(--g) 85%,var(--fg));background:var(--paper);transition:background .25s,color .25s,transform .15s}
+#pBreath #bwLevels button[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff;animation:bwPop .35s ease-out}
+#pBreath .bwSearch,#pBreath .bwFilterBtn{background:var(--paper);border:1.5px solid color-mix(in srgb,#7a5ae0 28%,transparent)}
+#pBreath .bwSearch svg,#pBreath .bwFilterBtn svg{color:#7a5ae0}
+#pBreath .bwSearch:focus-within{border-color:#7a5ae0}
+#pBreath button:active{transform:scale(.95)}
+@media (prefers-reduced-motion: reduce){#pBreath *{animation:none!important;transition:none!important}}
+#pBreath #bwGoals button:nth-child(1){background:linear-gradient(135deg,color-mix(in srgb,#3b7dd8 14%,var(--paper)),color-mix(in srgb,#d9468a 14%,var(--paper)));color:#7a5ae0}
+#pBreath #bwGoals button:nth-child(1)[aria-pressed="true"]{background:linear-gradient(135deg,#3b7dd8,#7a5ae0 55%,#d9468a);color:#fff}
