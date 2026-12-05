@@ -615,10 +615,13 @@ function bwPrevTick(){const p=prev;if(!p)return;const t=(performance.now()-p.t0)
   const ph=p.pat[k],idx=Math.floor(t/p.T)*100+k,n=p.pat.length>1?Math.max(1,Math.ceil(ph[1]-x)):"";
   const html=`${esc(ph[3])}${n?`<b>${n}</b>`:""}`;if($("bwPrevCue").innerHTML!==html)$("bwPrevCue").innerHTML=html;
   if(p.sound&&t>=p.until){p.sound=false;bwPrevBtn()}
-  if(idx!==p.last){p.last=idx;if(p.sound){tone(ph[0],ph[1]);if(prefs.voice&&prefs.bwVoice&&ph[1]>=3)playClip(bwCueId(ph[2],p.rot))}}
+  if(idx!==p.last){p.last=idx;bwPrevPhase(ph);if(p.sound){tone(ph[0],ph[1]);if(prefs.voice&&prefs.bwVoice&&ph[1]>=3)playClip(bwCueId(ph[2],p.rot))}}
   if(p.sound&&ph[0]==="pump"&&prefs.tones){p.tick+=.1;if(p.tick>=.9){p.tick=0;tone("tick")}}
   bwPrevBtn()}
-function bwPrevStop(){if(!prev)return;clearInterval(prev.timer);const had=prev.sound;prev=null;if(had)stopVoice()}
+// The preview panel swells on the in-breath and settles on the out-breath, and the cue pops on each new phase.
+function bwPrevPhase(ph){const v=document.querySelector("#bwSheet .bwSheetViz"),c=$("bwPrevCue");if(!v)return;
+  v.style.setProperty("--phd",ph[1]+"s");v.dataset.ph=ph[0];c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop")}
+function bwPrevStop(){const v=document.querySelector("#bwSheet .bwSheetViz");if(v)delete v.dataset.ph;if(!prev)return;clearInterval(prev.timer);const had=prev.sound;prev=null;if(had)stopVoice()}
 const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
 function bwPrevBtn(){const on=!!(prev&&prev.sound),b=$("bwPrevBtn"),html=on?`${SPK}<path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>Stop sound`:`${SPK}<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>Hear it`;
   if(b.innerHTML!==html){b.innerHTML=html;b.setAttribute("aria-pressed",on)}}
