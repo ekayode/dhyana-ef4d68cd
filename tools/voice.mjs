@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Records every spoken line in content/days.json and content/practices/*.json with an ElevenLabs voice, into audio/.
+// Records every spoken line in content/days.json, content/practices/*.json and the breathwork intros with an ElevenLabs voice, into audio/.
 //
 //   node tools/voice.mjs key                 save your ElevenLabs API key (hidden input, stored outside the project)
 //   node tools/voice.mjs voices              list the voices on your account; ★ marks calm / soft ones
@@ -82,6 +82,8 @@ function allLines() {
     for (const [k, text] of Object.entries(p.say)) lines[`${id}-${k}`] = text;
     (p.days || []).forEach((d, i) => { for (const [k, text] of Object.entries(d.say || {})) lines[`${id}-d${i + 1}-${k}`] = text; });
   }
+  // Breathwork: the guru's introduction to each exercise (its breath cues reuse the common ones).
+  for (const x of JSON.parse(readFileSync(join(ROOT, "content", "breathwork.json"), "utf8"))) if (x.intro) lines[`bw-${x.id}-intro`] = x.intro;
   return lines;
 }
 

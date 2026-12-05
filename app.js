@@ -362,8 +362,7 @@ const GAP=1.8; // seconds of quiet between consecutive lines
 const buffers={}, voiceQ=[];
 let speaking=false, gapTimer=null, curSrc=null, rot={in:0,out:0};
 function clipId(key,d=DAYS[cur]){
-  if(bw){if(key==="in"||key==="out")return `common-${key}_${"abc"[rot[key]++%3]}`;
-    return /_(left|right)$/.test(key)?"tue-"+key:key==="pump"?"wed-pump":"common-"+key} // breathwork reuses the cues already recorded
+  if(bw)return key==="intro"?`bw-${bw.id}-intro`:bwCueId(key,rot); // breathwork reuses the cues already recorded
   const p=P();
   if(p){const day=pday!=null&&p.days[pday].say;
     if(day&&day[key]!=null)return `${p.id}-d${pday+1}-${key}`;return p.say[key]!=null?`${p.id}-${key}`:"common-"+key}
@@ -371,10 +370,11 @@ function clipId(key,d=DAYS[cur]){
   return d.say[key]!=null?`${d.short.toLowerCase()}-${key}`:"common-"+key}
 function clipText(id){const [pfx,...rest]=id.split("-"),key=rest.join("-");
   if(pfx==="common")return DATA.common[key];
+  if(pfx==="bw"){const x=BW.find(b=>b.id===key.replace(/-intro$/,""));return x&&x.intro}
   const p=PR[pfx];if(p){const m=key.match(/^d(\d+)-(.+)$/);return m?p.days[m[1]-1].say[m[2]]:p.say[key]}
   const d=DAYS.find(x=>x.short.toLowerCase()===pfx);return d&&d.say[key]}
 function sessionClipIds(){const common=Object.keys(DATA.common).map(k=>"common-"+k),p=P();
-  if(bw)return [...common,"tue-in_left","tue-out_right","tue-in_right","tue-out_left","wed-pump"];
+  if(bw)return [...common,`bw-${bw.id}-intro`,"tue-in_left","tue-out_right","tue-in_right","tue-out_left","wed-pump"];
   if(!p){const d=DAYS[cur];return [...common,...Object.keys(d.say).map(k=>`${d.short.toLowerCase()}-${k}`)]}
   return [...common,...Object.keys(p.say).map(k=>`${p.id}-${k}`),...(pday!=null?Object.keys(p.days[pday].say||{}).map(k=>`${p.id}-d${pday+1}-${k}`):[])]}
 function loadClips(ids){if(!CLIPS)return;const c=ac();if(!c)return;
@@ -450,7 +450,7 @@ function phaseIdx(seg,t){const len=seg.pattern.reduce((a,p)=>a+p[1],0);let x=t%l
   for(;k<seg.pattern.length;k++){if(x<seg.pattern[k][1])break;x-=seg.pattern[k][1]}return cyc*100+k}
 function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0};
   const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;
-  if(s.bell)bell(1);$("sitStep").textContent=segs.length>1?`Step ${i+1} of ${segs.length}`:s.name}
+  if(s.bell)bell(1);$("sitStep").textContent=bw||segs.length<2?s.name:`Step ${i+1} of ${segs.length}`}
 function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
@@ -463,7 +463,8 @@ function tick(){
   const now=performance.now(),dt=Math.min((now-last)/1000,1);last=now;segElapsed+=dt;
   if(segI===-1){if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}
   const seg=segs[segI];
-  if(segElapsed>=seg.dur){if(segI<segs.length-1){enterSeg(segI+1)}else{finish()}return}
+  if(segElapsed>=seg.dur){if(seg.waitVoice&&(speaking||voiceQ.length)&&segElapsed<seg.dur+20)return; // let the guru finish
+    if(segI<segs.length-1){enterSeg(segI+1)}else{finish()}return}
   // Spoken lines scheduled for this step.
   while(seg.fired<seg.lines.length&&segElapsed>=seg.lines[seg.fired][0]){
     const [,...keys]=seg.lines[seg.fired++];speak(keys.map(k=>clipId(k)))}
@@ -480,7 +481,7 @@ function tick(){
 }
 function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided())setTimeout(()=>playClip(clipId("complete")),4200);
   const k0=karmaOf().total,b0=new Set(earned());
-  histAdd(bw?"breath":prefs.practice,Math.round(total()/30)/2,bw&&bw.id,!bw&&prefs.practice==="chakras"&&DAYS[cur]?DAYS[cur].dow:null);
+  histAdd(bw?"breath":prefs.practice,bw?bwMins:Math.round(total()/30)/2,bw&&bw.id,!bw&&prefs.practice==="chakras"&&DAYS[cur]?DAYS[cur].dow:null);
   const p=bw?null:P();if(p){logSit(p);render()}done=true;drawClock();showCount();
   const fresh=BADGES.filter(b=>!b0.has(b.id)&&earned().includes(b.id)),gain=karmaOf().total-k0;
   $("sitReward").innerHTML=(gain>0?`<b>+${fmtK(gain)} karma</b>`:"")+fresh.map(b=>`<span>New badge · ${esc(b.name)}</span>`).join("");
@@ -520,6 +521,9 @@ const BW_GOALS=[["all","All",""],
   ["balance","Off balance",'<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 0 0 5 0zM19 7l-2.500 6a3 3 0 0 0 5 0z"/>'],
   ["cool","Too hot",'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>']];
 const bwHolds=x=>x.pattern.some(p=>p[0]==="hold"||p[0]==="holdout");
+// Recorded cue for a breath phase: three takes of in and out in turn, the nostril cues from Tuesday's pool, the pump from Wednesday's.
+function bwCueId(key,r){if(key==="in"||key==="out")return `common-${key}_${"abc"[r[key]++%3]}`;
+  return /_(left|right)$/.test(key)?"tue-"+key:key==="pump"?"wed-pump":"common-"+key}
 const bwTried=()=>new Set(Object.values(histLoad()).flat().map(e=>e[3]).filter(Boolean));
 // Inside a group any choice can match; across groups all must. Goal and search sit on the page; the rest are in the Filters sheet.
 const BW_FILTERS=[
@@ -596,13 +600,38 @@ function bwShow(id){const x=BW.find(b=>b.id===id);if(!x)return;bwOpen=x;bwMins=M
   $("bwSave").setAttribute("aria-pressed",prefs.bwSaved.includes(x.id));
   $("bwHow").innerHTML=x.how.map(t=>`<li>${esc(t)}</li>`).join("");$("bwBenefits").innerHTML=x.benefits.map(t=>`<li>${esc(t)}</li>`).join("");
   $("bwBest").textContent=x.best;$("bwCareWrap").hidden=!x.care;$("bwCare").textContent=x.care||"";
-  bwControls();sheet.showModal();sheet.querySelector(".sheet").scrollTop=0}
+  bwControls();sheet.showModal();sheet.querySelector(".sheet").scrollTop=0;bwPreview(x,true)}
+// Preview: as soon as an exercise opens, the dot runs over its shape with the phase and count beside it, and for the first
+// couple of rounds you hear it as you would in a session: the tones and the guru's cues. The button stops or replays the sound.
+let prev=null;
+function bwPreview(x,sound){bwPrevStop();
+  const svg=$("bwSheetShape").querySelector("svg");try{svg&&svg.setCurrentTime(0)}catch(e){} // dot and count start together
+  const pat=bwPattern(x),T=pat.reduce((a,p)=>a+p[1],0);
+  prev={pat,T,t0:performance.now(),sound:!!sound,until:Math.min(Math.max(2*T,16),30),last:-1,rot:{in:0,out:0},tick:0};
+  if(sound){ac();if(prefs.voice&&prefs.bwVoice)loadClips([...new Set(pat.map(p=>p[2]).flatMap(k=>k==="in"||k==="out"?["a","b","c"].map(v=>`common-${k}_${v}`):[bwCueId(k,{})]))])}
+  prev.timer=setInterval(bwPrevTick,100);bwPrevTick()}
+function bwPrevTick(){const p=prev;if(!p)return;const t=(performance.now()-p.t0)/1000;let x=t%p.T,k=0;
+  while(k<p.pat.length-1&&x>=p.pat[k][1]){x-=p.pat[k][1];k++}
+  const ph=p.pat[k],idx=Math.floor(t/p.T)*100+k,n=p.pat.length>1?Math.max(1,Math.ceil(ph[1]-x)):"";
+  const html=`${esc(ph[3])}${n?`<b>${n}</b>`:""}`;if($("bwPrevCue").innerHTML!==html)$("bwPrevCue").innerHTML=html;
+  if(p.sound&&t>=p.until){p.sound=false;bwPrevBtn()}
+  if(idx!==p.last){p.last=idx;if(p.sound){tone(ph[0],ph[1]);if(prefs.voice&&prefs.bwVoice&&ph[1]>=3)playClip(bwCueId(ph[2],p.rot))}}
+  if(p.sound&&ph[0]==="pump"&&prefs.tones){p.tick+=.1;if(p.tick>=.9){p.tick=0;tone("tick")}}
+  bwPrevBtn()}
+function bwPrevStop(){if(!prev)return;clearInterval(prev.timer);const had=prev.sound;prev=null;if(had)stopVoice()}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>';
+function bwPrevBtn(){const on=!!(prev&&prev.sound),b=$("bwPrevBtn"),html=on?`${SPK}<path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg>Stop sound`:`${SPK}<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>Hear it`;
+  if(b.innerHTML!==html){b.innerHTML=html;b.setAttribute("aria-pressed",on)}}
 function bwControls(){const x=bwOpen;
   $("bwTimes").innerHTML=[3,5,10,15,20,30].filter(m=>m<=(x.max||30)).map(m=>`<button data-mins="${m}" aria-pressed="${m===bwMins}">${m}</button>`).join("");
   $("bwBegin").textContent=`Begin · ${bwMins} min`;
   $("bwVoiceOn").setAttribute("aria-pressed",prefs.bwVoice);$("bwVoiceOff").setAttribute("aria-pressed",!prefs.bwVoice)}
 function bwStart(){bw=bwOpen;if($("bwSheet").open)$("bwSheet").close();document.documentElement.style.setProperty("--chakra",BW_C[bw.group]);
-  segs=[{key:"breath",name:bw.name,dur:bwMins*60,lines:[],pattern:bwPattern(bw),paceNow:true,guideUntil:prefs.bwVoice?60:0}];
+  // With guidance, the guru first explains the exercise (what it is, what it helps, how to do it), then guides the breath for a minute.
+  const introId=`bw-${bw.id}-intro`,intro=prefs.bwVoice&&bw.intro,
+    idur=intro?Math.ceil((CLIPS&&CLIPS.clips[introId]&&CLIPS.clips[introId].dur)||bw.intro.length/13)+2:0;
+  segs=[...(intro?[{key:"intro",name:"How it works",dur:idur,lines:[[0,"intro"]],waitVoice:true}]:[]),
+    {key:"breath",name:bw.name,dur:bwMins*60,lines:[],pattern:bwPattern(bw),paceNow:true,guideUntil:prefs.bwVoice?60:0}];
   $("sit").classList.add("bw");$("bwCue").hidden=true;begin()}
 // The word, the count and the glow on the eyes-closed screen.
 let bwAt=0;
@@ -626,6 +655,8 @@ $("bwFilterReset").onclick=()=>{BW_SHEET.forEach(f=>bwSel[f.key]=[]);bwFiltersDr
 $("bwLevels").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;const v=b.dataset.v,l=bwSel.level,i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);b.setAttribute("aria-pressed",i<0);bwResults()};
 $("bwFilterGroups").onclick=e=>{const b=e.target.closest("[data-key]");if(!b)return;const k=b.dataset.key,v=b.dataset.v,i=bwSel[k].indexOf(v);if(i<0)bwSel[k].push(v);else bwSel[k].splice(i,1);bwFiltersDraw()};
 $("bwClose").onclick=()=>$("bwSheet").close();
+$("bwSheet").addEventListener("close",bwPrevStop);
+$("bwPrevBtn").onclick=()=>{if(prev&&prev.sound){prev.sound=false;stopVoice();bwPrevBtn()}else if(bwOpen){$("bwSheetShape").innerHTML=bwShape(bwOpen,320,72,true);bwPreview(bwOpen,true)}};
 $("bwTimes").onclick=e=>{const b=e.target.closest("[data-mins]");if(b){bwMins=+b.dataset.mins;bwControls()}};
 $("bwVoiceOn").onclick=()=>{prefs.bwVoice=true;savePrefs();bwControls()};
 $("bwVoiceOff").onclick=()=>{prefs.bwVoice=false;savePrefs();bwControls()};
@@ -717,7 +748,7 @@ $("pastForm").onsubmit=e=>{e.preventDefault();const d=new Date($("pastWhen").val
 const setMode=m=>{prefs.mode=m;savePrefs();render()};
 $("modeSel").onchange=e=>setMode(e.target.value);
 // Timers stop when the phone locks, so pause cleanly instead of skipping ahead.
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)pause("Paused (screen locked or app left)");if(!document.hidden){applyTheme();greet();newDay()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&prev&&prev.sound){prev.sound=false;stopVoice()}if(document.hidden&&running)pause("Paused (screen locked or app left)");if(!document.hidden){applyTheme();greet();newDay()}});
 // A home-screen app can stay open for days. When it comes back on a new day, move "today" on: the pool, the streak and the page.
 let openDay=dateKey();
 function newDay(){if(!DAYS.length||inSession||dateKey()===openDay)return;openDay=dateKey();

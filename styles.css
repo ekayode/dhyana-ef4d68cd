@@ -405,6 +405,13 @@ dialog .sheet:focus,dialog:focus{outline:0}
 .bwSheetViz{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--c) 10%,transparent)}
 #bwSheetShape{height:72px}
 .bwSheetViz .bwRhythm{padding:0;background:none}
+/* The live preview on an exercise's sheet: the phase and its count, and a button to stop or replay the sound. */
+.bwPrevRow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.bwPrevCue{margin:0;display:flex;align-items:baseline;gap:8px;font-size:20px;font-weight:600;color:color-mix(in srgb,var(--c) 80%,var(--fg))}
+.bwPrevCue b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;opacity:.7}
+.bwPrevBtn{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  color:color-mix(in srgb,var(--c) 80%,var(--fg));background:color-mix(in srgb,var(--c) 16%,transparent)}
+.bwPrevBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bwRhythm{margin:0;padding:10px 14px;border-radius:14px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--c) 14%,transparent);color:color-mix(in srgb,var(--c) 70%,var(--fg))}
 .bwBlock{display:flex;flex-direction:column;gap:6px}
 .bwBlock p,.bwBlock ul,.bwBlock ol{margin:0;font-size:15px;line-height:1.45}

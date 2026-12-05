@@ -911,6 +911,146 @@
    "file": "trataka-complete.mp3",
    "hash": "155c3a59131a",
    "dur": 4.99
+  },
+  "bw-diaphragm-intro": {
+   "file": "bw-diaphragm-intro.mp3",
+   "hash": "b82bfec8f164",
+   "dur": 25.97
+  },
+  "bw-threepart-intro": {
+   "file": "bw-threepart-intro.mp3",
+   "hash": "c3699bd09a7e",
+   "dur": 23.17
+  },
+  "bw-ujjayi-intro": {
+   "file": "bw-ujjayi-intro.mp3",
+   "hash": "97d264114020",
+   "dur": 27.87
+  },
+  "bw-nadi-intro": {
+   "file": "bw-nadi-intro.mp3",
+   "hash": "888bb1df751b",
+   "dur": 34.85
+  },
+  "bw-anulom-intro": {
+   "file": "bw-anulom-intro.mp3",
+   "hash": "f5c31f53e9b3",
+   "dur": 25.63
+  },
+  "bw-kapalabhati-intro": {
+   "file": "bw-kapalabhati-intro.mp3",
+   "hash": "cf3575fd3fbf",
+   "dur": 31.01
+  },
+  "bw-bhastrika-intro": {
+   "file": "bw-bhastrika-intro.mp3",
+   "hash": "5e7fb75646ce",
+   "dur": 31.24
+  },
+  "bw-fire-intro": {
+   "file": "bw-fire-intro.mp3",
+   "hash": "31cd84b1e834",
+   "dur": 27.25
+  },
+  "bw-bhramari-intro": {
+   "file": "bw-bhramari-intro.mp3",
+   "hash": "278ee2459295",
+   "dur": 26.59
+  },
+  "bw-sitali-intro": {
+   "file": "bw-sitali-intro.mp3",
+   "hash": "0ad6cbdab82b",
+   "dur": 24.03
+  },
+  "bw-sitkari-intro": {
+   "file": "bw-sitkari-intro.mp3",
+   "hash": "9071fd784a7b",
+   "dur": 21.79
+  },
+  "bw-surya-intro": {
+   "file": "bw-surya-intro.mp3",
+   "hash": "bb32fb7ddfab",
+   "dur": 21.79
+  },
+  "bw-chandra-intro": {
+   "file": "bw-chandra-intro.mp3",
+   "hash": "a83b4c13d2e6",
+   "dur": 23.07
+  },
+  "bw-box-intro": {
+   "file": "bw-box-intro.mp3",
+   "hash": "b53cdd445ba5",
+   "dur": 22.52
+  },
+  "bw-triangle-intro": {
+   "file": "bw-triangle-intro.mp3",
+   "hash": "321273e04012",
+   "dur": 20.69
+  },
+  "bw-visama-intro": {
+   "file": "bw-visama-intro.mp3",
+   "hash": "e070b6f0da19",
+   "dur": 22.99
+  },
+  "bw-coherent-intro": {
+   "file": "bw-coherent-intro.mp3",
+   "hash": "17df802bade1",
+   "dur": 20.85
+  },
+  "bw-478-intro": {
+   "file": "bw-478-intro.mp3",
+   "hash": "ffeb97ac046d",
+   "dur": 24.92
+  },
+  "bw-sigh-intro": {
+   "file": "bw-sigh-intro.mp3",
+   "hash": "8a6a73e80166",
+   "dur": 20.04
+  },
+  "bw-pursed-intro": {
+   "file": "bw-pursed-intro.mp3",
+   "hash": "762ac190ac7d",
+   "dur": 19.23
+  },
+  "bw-viloma-intro": {
+   "file": "bw-viloma-intro.mp3",
+   "hash": "c2179f3537af",
+   "dur": 25.73
+  },
+  "bw-counting-intro": {
+   "file": "bw-counting-intro.mp3",
+   "hash": "4cc542c8c820",
+   "dur": 22.6
+  },
+  "bw-natural-intro": {
+   "file": "bw-natural-intro.mp3",
+   "hash": "acdc941aa850",
+   "dur": 25.39
+  },
+  "bw-lion-intro": {
+   "file": "bw-lion-intro.mp3",
+   "hash": "2914f996a1f6",
+   "dur": 26.67
+  },
+  "bw-joy-intro": {
+   "file": "bw-joy-intro.mp3",
+   "hash": "c564f840e4b9",
+   "dur": 28.45
+  },
+  "bw-udgeeth-intro": {
+   "file": "bw-udgeeth-intro.mp3",
+   "hash": "db9d2be21a8c",
+   "dur": 25.63
+  },
+  "bw-murccha-intro": {
+   "file": "bw-murccha-intro.mp3",
+   "hash": "b2ee64c535f7",
+   "dur": 29.39
+  },
+  "bw-plavini-intro": {
+   "file": "bw-plavini-intro.mp3",
+   "hash": "f2f845426bdb",
+   "dur": 26.83
   }
  }
 }
