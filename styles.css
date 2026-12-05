@@ -1,7 +1,7 @@
 /* Layout: practice picker, one "today" card, a few options, two folded details, a sticky Begin button.
    During the sit, a black eyes-closed screen. --chakra is the current practice's colour, set from app.js. */
 :root{
-  --bg:#f5f1ea; --surface:#fffdf9; --sunk:#efe9df; --fg:#24211d; --muted:#767066; --line:#e7e0d4; --paper:#fffffc; --page:#fffefb;
+  --bg:#f5f1ea; --surface:#fffdf9; --sunk:#efe9df; --fg:#24211d; --muted:#767066; --line:#e7e0d4; --paper:#fffffc; --page:#fffefb; --mailbg:#eef2f8;
   --chakra:#c2413a; --karma:#c08a2e;
   --display:"Fraunces","Iowan Old Style",Georgia,serif;
   --body:"DM Sans","Helvetica Neue",Arial,sans-serif;
@@ -9,9 +9,9 @@
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214;
+  --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214; --mailbg:#121214;
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 12px 30px -14px rgb(0 0 0 / .6); color-scheme:dark } }
-:root[data-theme="dark"]{ --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214;
+:root[data-theme="dark"]{ --bg:#121214; --surface:#1c1c20; --sunk:#26262b; --fg:#ecebe8; --muted:#9a99a0; --line:#2c2c32; --paper:#1c1c20; --page:#121214; --mailbg:#121214;
   --shadow:0 1px 2px rgb(0 0 0 / .3),0 12px 30px -14px rgb(0 0 0 / .6); color-scheme:dark }
 
 *{box-sizing:border-box}
@@ -285,23 +285,15 @@ dialog::backdrop{background:rgb(10 10 12 / .35);-webkit-backdrop-filter:blur(3px
   background:var(--fg);color:var(--bg);border-radius:999px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:var(--shadow);animation:up .3s ease;cursor:pointer}
 
 /* Opening screen and first-open welcome */
-#splash,#welcome{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;color:#fff;
+#splash{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;color:#fff;
   background:linear-gradient(180deg,#1e1b3e 0%,#3b3a7a 38%,#c98b6b 78%,#f1c48f 100%)}
 #splash{z-index:95;transition:opacity .5s ease}
-#splash.out,#welcome.out{opacity:0;pointer-events:none}
-#welcome{transition:opacity .4s ease}
-#splash .glow,#welcome .glow{position:absolute;left:50%;top:44%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgb(255 236 200 / .55),transparent 65%)}
-#splash .word,#welcome .word{position:relative;font-family:var(--display);font-size:46px;letter-spacing:-.01em}
-#welcome .wBox{position:relative;width:min(340px,86vw);display:flex;flex-direction:column;align-items:stretch;gap:14px;text-align:center}
-#welcome .word{font-size:34px;margin-bottom:8px}
-#welcome h2{font-family:var(--body);font-weight:500;font-size:21px;line-height:1.35}
-#welcome input,.field{appearance:none;font:inherit;font-size:17px;border-radius:16px;padding:14px 16px;width:100%}
-#welcome input{border:1px solid rgb(255 255 255 / .35);background:rgb(255 255 255 / .16);color:#fff;text-align:center}
-#welcome input::placeholder{color:rgb(255 255 255 / .7)}
-#welcome .begin{background:#fff;color:#1e1b3e;box-shadow:none}
-#welcome .link{color:#fff;align-self:center}
+#splash.out{opacity:0;pointer-events:none}
+#splash .glow{position:absolute;left:50%;top:44%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgb(255 236 200 / .55),transparent 65%)}
+#splash .word{position:relative;font-family:var(--display);font-size:46px;letter-spacing:-.01em}
+.field{appearance:none;font:inherit;font-size:17px;border-radius:16px;padding:14px 16px;width:100%}
 .field{border:1px solid var(--line);background:var(--sunk);color:var(--fg)}
-@media (prefers-reduced-motion: reduce){#splash,#welcome{transition:none}}
+@media (prefers-reduced-motion: reduce){#splash{transition:none}}
 
 /* Menu drawer */
 .scrim{position:fixed;inset:0;z-index:60;background:rgb(10 10 12 / .4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fade .2s ease}
@@ -582,3 +574,15 @@ body[data-page="breath"]{--bg:var(--page)}
 @media (prefers-reduced-motion: reduce){#pBreath *{animation:none!important;transition:none!important}}
 #pBreath #bwGoals button:nth-child(1){background:linear-gradient(135deg,color-mix(in srgb,#3b7dd8 14%,var(--paper)),color-mix(in srgb,#d9468a 14%,var(--paper)));color:#7a5ae0}
 #pBreath #bwGoals button:nth-child(1)[aria-pressed="true"]{background:linear-gradient(135deg,#3b7dd8,#7a5ae0 55%,#d9468a);color:#fff}
+/* Cards, mail-app style: white cards close together on a soft blue-grey page, each with a solid coloured circle icon. */
+body[data-page="breath"]{--bg:var(--mailbg)}
+#pBreath .bwList{gap:4px}
+#pBreath .bwRow{background:var(--paper);border:0;border-radius:16px;box-shadow:none}
+#pBreath .bwTile{width:56px;height:auto;padding:2px 0 0;background:none;box-shadow:none;align-items:center;gap:5px;--g:var(--c)}
+#pBreath .bwTile svg{flex:none;width:52px;height:52px;padding:12px;border-radius:50%;background:var(--g);--c:#fff;stroke:#fff;color:#fff;overflow:visible}
+#pBreath .bwTile .bwShape{padding:14px 9px}
+#pBreath .bwTile small{color:var(--g)}
+#pBreath .bwHead i{box-shadow:none}
+
+#sit .sitPause{margin-top:6px;min-height:44px;padding:8px 20px;border:1px solid currentColor;border-radius:999px;background:transparent;color:#dedee6;font:inherit}
+#sit.day .sitPause{color:#302d43}

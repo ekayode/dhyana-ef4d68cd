@@ -23,18 +23,6 @@
 <!-- Opening screen: fades out once the app has loaded -->
 <div id="splash" aria-hidden="true"><i class="glow"></i><span class="word">dhyana</span></div>
 
-<!-- First open: ask what to call you -->
-<div id="welcome" hidden>
-  <i class="glow" aria-hidden="true"></i>
-  <form class="wBox" id="wForm">
-    <span class="word">dhyana</span>
-    <h2>Welcome. What should we call you?</h2>
-    <input id="wName" type="text" autocomplete="given-name" autocapitalize="words" maxlength="40" placeholder="Your first name" aria-label="Your name">
-    <button class="begin" type="submit">Continue</button>
-    <button class="link" type="button" id="wSkip">Skip for now</button>
-  </form>
-</div>
-
 <!-- Home: greeting, today's practice, and every practice as a tile -->
 <main class="wrap page" id="pHome">
   <header class="homeTop">
@@ -47,7 +35,6 @@
 
   <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span>.<br><em>Pick a practice</em> and <em>settle in</em></h1>
 
-  <div class="install" id="install"><b>Add it to your home screen.</b> In Safari, tap Share, then Add to Home Screen. It opens full-screen, works offline, and plays sound with the silent switch on.</div>
 
   <section class="hero" aria-labelledby="poolTitle">
     <div class="heroBar"><span class="pill" id="poolEyebrow"></span><label class="sel" id="modeRow"><span class="vh">Guidance</span><select id="modeSel"><option value="guided">Guided</option><option value="silent">No guidance</option></select></label></div>
@@ -186,6 +173,7 @@
 
 <!-- Settings: defaults for every practice -->
 <main class="wrap page" id="pSettings" hidden>
+  <div class="install" id="install"><b>Add Dhyana to your home screen.</b> In Safari, tap Share, then Add to Home Screen.</div>
   <header class="top"><div><p class="hello">Defaults for every practice</p><h1>Settings</h1></div></header>
 
   <section class="card group">
@@ -275,7 +263,7 @@
     <div class="bwCue" id="bwCue" hidden><b id="bwWord"></b><span id="bwNum"></span></div>
     <div class="big step" id="sitStep"></div>
     <div class="small" id="sitSub"></div>
-    <div class="small hint">Eyes closed · tap once to pause</div>
+    <button type="button" class="sitPause" id="sitPause">Pause</button>
     <div class="reward" id="sitReward" hidden></div>
   </div>
   <div id="paused" hidden>

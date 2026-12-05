@@ -6,8 +6,8 @@ let BW=[], bw=null, DATA=null, DAYS=[], SETTLE=10, todayIdx=0, CLIPS=null, PR={}
 let cur=0, segs=[], segI=-1, segElapsed=0, running=false, inSession=false, done=false, last=0, timer=null, wake=null, ctx=null, lastPhase=-1, tickAcc=0;
 // mode: guided | silent. time: minutes chosen on Home per practice (0 = the practice's own length). defTime: the Settings default for every practice.
 // goal: days per week. settle: seconds after Begin (null = the content default). theme: auto (light 6 am to 6 pm, dark otherwise) | light | dark.
-// name: what the greeting calls you. welcomed: the first-open name screen has been seen.
-const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"auto",name:"",welcomed:false,bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
+// name: what the greeting calls you.
+const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"auto",name:"",bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
 try{const p=JSON.parse(localStorage.getItem("sp-prefs")||"{}");Object.assign(prefs,p);delete prefs.len;prefs.time=prefs.time||{}}catch(e){}
 const DAY_FROM=6,NIGHT_FROM=18; // Automatic: light from 6 am, dark from 6 pm
 function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=DAY_FROM&&h<NIGHT_FROM?"light":"dark"):prefs.theme;
@@ -311,7 +311,9 @@ function render(){
     ...TIMES.filter(m=>Math.abs(m*60-def)>=90&&fitDurs(act,m*60)).map(m=>`<option value="${m}">${timeLabel(m)}</option>`)].join("");
   $("timeSel").value=String(sel||0);
   segs=guided()?full:quiet;done=false;drawClock();
-  $("modeRow").hidden=!quiet;$("modeSel").value=guided()?"guided":"silent";
+  $("modeRow").hidden=!quiet;
+  $("modeSel").options[1].textContent=prefs.practice==="chakras"?"Quiet with check-ins":"No guidance";
+  $("modeSel").value=guided()?"guided":"silent";
   $("lede").textContent=guided()?lede.guided:lede.silent;$("begin").textContent="Begin →";
   $("flowMeta").textContent=`${segs.length} step${segs.length>1?"s":""} · ${minLabel(total())}`;
   $("steps").innerHTML=segs.map((s,k)=>`<li><span class="n">${k+1}</span><span class="t">${esc(s.name)}</span><span class="m">${fmtDur(s.dur)}</span>${s.q?`<span class="d">${s.pre}</span><span class="q">“${s.read}”</span><span class="hear">Hold it lightly as your intention for the sit.</span>`:`<span class="d">${s.read}</span>`}</li>`).join("");
@@ -454,7 +456,7 @@ function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0}
 function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
-  $("sit").hidden=false;$("sitLive").hidden=false;$("paused").hidden=true;$("sitStep").textContent="Settling";
+  $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;$("sitStep").textContent="Settling";
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
   if(bw?prefs.bwVoice:guided())setTimeout(()=>{if(running&&segI<0)speak(["common-settle"])},600);
 }
@@ -486,6 +488,7 @@ function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwC
   const fresh=BADGES.filter(b=>!b0.has(b.id)&&earned().includes(b.id)),gain=karmaOf().total-k0;
   $("sitReward").innerHTML=(gain>0?`<b>+${fmtK(gain)} karma</b>`:"")+fresh.map(b=>`<span>New badge · ${esc(b.name)}</span>`).join("");
   $("sitReward").hidden=!$("sitReward").innerHTML;
+  $("sitPause").hidden=true;
   setTimeout(()=>{$("sit").hidden=true;$("sitReward").hidden=true;bwEnd();if(fresh.length)toast(`New badge: ${fresh.map(b=>b.name).join(", ")}`)},fresh.length?10000:7500)}
 function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4500)}
 function stop(){running=false;clearInterval(timer);timer=null;try{wake&&wake.release()}catch(e){}wake=null}
@@ -493,7 +496,7 @@ function pause(why){if(!running)return;stop();holdVoice();musicStop(1.5);$("sitL
   const s=segI<0?"settling":`step ${segI+1}, ${segs[segI].name}`;$("pausedNote").textContent=(why||"Paused")+` during ${s}`}
 
 $("begin").onclick=begin;
-$("sit").onclick=e=>{if(e.target.closest("#paused"))return;pause()};
+$("sitPause").onclick=()=>{if(running){pause();$("resume").focus()}};
 $("resume").onclick=()=>{wakeAudio();if(prefs.music)musicStart(ac());$("paused").hidden=true;$("sitLive").hidden=false;run();keepAwake();
   const held=heldLines;heldLines=[];if(held.length)setTimeout(()=>{if(running)speak(held)},800)};
 $("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
@@ -600,9 +603,8 @@ function bwShow(id){const x=BW.find(b=>b.id===id);if(!x)return;bwOpen=x;bwMins=M
   $("bwSave").setAttribute("aria-pressed",prefs.bwSaved.includes(x.id));
   $("bwHow").innerHTML=x.how.map(t=>`<li>${esc(t)}</li>`).join("");$("bwBenefits").innerHTML=x.benefits.map(t=>`<li>${esc(t)}</li>`).join("");
   $("bwBest").textContent=x.best;$("bwCareWrap").hidden=!x.care;$("bwCare").textContent=x.care||"";
-  bwControls();sheet.showModal();sheet.querySelector(".sheet").scrollTop=0;bwPreview(x,true)}
-// Preview: as soon as an exercise opens, the dot runs over its shape with the phase and count beside it, and for the first
-// couple of rounds you hear it as you would in a session: the tones and the guru's cues. The button stops or replays the sound.
+  bwControls();sheet.showModal();sheet.querySelector(".sheet").scrollTop=0;bwPreview(x,false)}
+// Preview: as soon as an exercise opens, the dot and count run automatically. Hear it plays the tones and guru cues on request.
 let prev=null;
 function bwPreview(x,sound){bwPrevStop();
   const svg=$("bwSheetShape").querySelector("svg");try{svg&&svg.setCurrentTime(0)}catch(e){} // dot and count start together
@@ -774,13 +776,9 @@ Promise.all([
   greet();showCount();syncToggles();go((location.hash||"").slice(1));
   hideSplash();
 });
-/* ---------- opening screen and first-open welcome ---------- */
+/* ---------- opening screen ---------- */
 const splashAt=performance.now();
 function hideSplash(){const el=$("splash"),wait=Math.max(0,900-(performance.now()-splashAt));
-  setTimeout(()=>{if(!prefs.welcomed)$("welcome").hidden=false;el.classList.add("out");setTimeout(()=>el.hidden=true,500)},wait)}
-function welcomeDone(name){prefs.welcomed=true;if(name)prefs.name=name;savePrefs();renderMe();$("welcome").classList.add("out");setTimeout(()=>{$("welcome").hidden=true},400)}
-$("wForm").onsubmit=e=>{e.preventDefault();welcomeDone($("wName").value.trim())};
-$("wSkip").onclick=()=>welcomeDone("");
-
+  setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.hidden=true,500)},wait)}
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("install").classList.add("show");
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
