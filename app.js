@@ -108,7 +108,7 @@ const minLabel=s=>{const m=s/60;if(m>=59.5){const h=Math.floor((m+.5)/60),r=Math
   return (Number.isInteger(m)?m:Math.floor(m)+(m%1>=.5?"½":""))+" min"};
 function dateKey(){const n=new Date();return n.getFullYear()+"-"+(n.getMonth()+1)+"-"+n.getDate()}
 /* ---------- history: every finished sit, for the calendar and streak ---------- */
-// sp-hist: {"2026-10-30": [["kriya", 15, 7], ["chakras", 12.5]]} — practice id, minutes (null for sits logged before minutes were kept), the hour it ended (newer sits only) and, for breathwork, which exercise.
+// sp-hist: {"2026-10-30": [["kriya", 15, 7], ["chakras", 12.5]]} — practice id, minutes (null for sits logged before minutes were kept), the hour it ended (newer sits only), for breathwork which exercise, and for chakras (5th slot) the pool's weekday number; older chakra sits count as the weekday they were on.
 const keyOf=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
 function histLoad(){try{const h=localStorage.getItem("sp-hist");if(h)return JSON.parse(h)}catch(e){return {}}
   // First run: rebuild from the older per-day counts and per-practice logs.
@@ -120,7 +120,7 @@ function histLoad(){try{const h=localStorage.getItem("sp-hist");if(h)return JSON
       const extra=(+localStorage.getItem(k)||0)-(h[m[1]]||[]).length;for(let i=0;i<extra;i++)(h[m[1]]=h[m[1]]||[]).push(["chakras",null])}
     localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}
   return h}
-function histAdd(id,mins,ex){const h=histLoad(),k=dateKey();(h[k]=h[k]||[]).push([id,mins,new Date().getHours(),...(ex?[ex]:[])]);try{localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}}
+function histAdd(id,mins,ex,pool){const h=histLoad(),k=dateKey();(h[k]=h[k]||[]).push([id,mins,new Date().getHours(),...(ex?[ex]:pool!=null?[null,pool]:[])]);try{localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}}
 // A sit from an earlier day, in the same places a finished sit is recorded.
 function addPast(id,d,mins){const h=histLoad(),k=keyOf(d);(h[k]=h[k]||[]).push([id,mins,d.getHours()]);h[k].sort((a,b)=>(a[2]??-1)-(b[2]??-1));
   try{localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}
@@ -173,6 +173,7 @@ function journey(h=histLoad()){const days=satDays(h),nums=days.map(dayNum),all=d
     months:runs(months),monthsNow:monthRun(),thisMonth:perMonth[mNow]||0,
     fullMonth:Object.keys(perMonth).some(m=>perMonth[m]===new Date(Math.floor(m/12),m%12+1,0).getDate()),
     goalRun:runs(goalWeeks),tried:new Set(all.map(e=>e[0]).filter(id=>id!=="breath")).size,
+    pools:new Set(days.flatMap(k=>h[k].filter(e=>e[0]==="chakras").map(e=>e[4]??new Date(k.replace(/-/g,"/")).getDay()))).size,
     early:all.some(e=>e[2]!=null&&e[2]<7),late:all.some(e=>e[2]!=null&&e[2]>=22),
     cycle:ORDER.some(id=>{const s=progLoad(PR[id]);return s.log&&progress(PR[id]).complete})}}
 // [id, group, mark, name, what it takes, value it's earned on, target, value shown as progress (defaults to the earned one)]
@@ -198,7 +199,8 @@ const BADGES=[
   ["h100","Practice","100h","A hundred hours","Sit for 100 hours in total",j=>Math.floor(j.mins/60),100],
   ["goal4","Practice","✓","Goal keeper","Meet your weekly goal 4 weeks in a row",j=>j.goalRun,4],
   ["try3","Explore","3","Explorer","Try 3 different practices",j=>j.tried,3],
-  ["tryall","Explore","7","Every pool","Try all 7 practices",j=>j.tried,7],
+  ["tryall","Explore","7","Every practice","Try all 7 practices",j=>j.tried,7],
+  ["pools","Explore","◎","Every pool","Sit in all 7 chakra pools",j=>j.pools,7],
   ["cycle","Explore","↻","Cycle complete","Finish a full cycle of any practice",j=>j.cycle?1:0,1],
   ["early","Explore","☀","Early riser","Finish a sit before 7 am",j=>j.early?1:0,1],
   ["late","Explore","☾","Night owl","Finish a sit after 10 pm",j=>j.late?1:0,1],
@@ -478,7 +480,7 @@ function tick(){
 }
 function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided())setTimeout(()=>playClip(clipId("complete")),4200);
   const k0=karmaOf().total,b0=new Set(earned());
-  histAdd(bw?"breath":prefs.practice,Math.round(total()/30)/2,bw&&bw.id);
+  histAdd(bw?"breath":prefs.practice,Math.round(total()/30)/2,bw&&bw.id,!bw&&prefs.practice==="chakras"&&DAYS[cur]?DAYS[cur].dow:null);
   const p=bw?null:P();if(p){logSit(p);render()}done=true;drawClock();showCount();
   const fresh=BADGES.filter(b=>!b0.has(b.id)&&earned().includes(b.id)),gain=karmaOf().total-k0;
   $("sitReward").innerHTML=(gain>0?`<b>+${fmtK(gain)} karma</b>`:"")+fresh.map(b=>`<span>New badge · ${esc(b.name)}</span>`).join("");
@@ -715,7 +717,12 @@ $("pastForm").onsubmit=e=>{e.preventDefault();const d=new Date($("pastWhen").val
 const setMode=m=>{prefs.mode=m;savePrefs();render()};
 $("modeSel").onchange=e=>setMode(e.target.value);
 // Timers stop when the phone locks, so pause cleanly instead of skipping ahead.
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)pause("Paused (screen locked or app left)");if(!document.hidden){applyTheme();greet()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&running)pause("Paused (screen locked or app left)");if(!document.hidden){applyTheme();greet();newDay()}});
+// A home-screen app can stay open for days. When it comes back on a new day, move "today" on: the pool, the streak and the page.
+let openDay=dateKey();
+function newDay(){if(!DAYS.length||inSession||dateKey()===openDay)return;openDay=dateKey();
+  const was=todayIdx;todayIdx=DAYS.findIndex(d=>d.dow===new Date().getDay());if(cur===was)cur=todayIdx;qOff=0;
+  showCount();go(document.body.dataset.page)}
 
 const getJSON=u=>fetch(u).then(r=>r.json());
 Promise.all([
