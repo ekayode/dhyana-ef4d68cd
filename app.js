@@ -218,7 +218,28 @@ function renderKarma(){const k=karmaOf(),lv=levelOf(k.total),j=journey(),got=new
   $("bCount").textContent=`${got.size} of ${BADGES.length}`;
   $("badges").innerHTML=[...new Set(BADGES.map(b=>b.group))].map(g=>`<h4>${g}</h4><div class="bgrid">${BADGES.filter(b=>b.group===g).map(b=>{
       const on=got.has(b.id),p=Math.min(b.goal,b.now(j));
-      return `<div class="badge${on?" on":""}" data-g="${g}"><i>${b.mark}</i><b>${esc(b.name)}</b><small>${on?esc(b.desc):b.goal>1&&p>0?`${p} of ${b.goal}`:esc(b.desc)}</small></div>`}).join("")}</div>`).join("")}
+      return `<button type="button" class="badge${on?" on":""}" data-g="${g}" data-badge="${b.id}" aria-haspopup="dialog"><i aria-hidden="true">${b.mark}</i><b>${esc(b.name)}</b><small>${on?esc(b.desc):b.goal>1&&p>0?`${p} of ${b.goal}`:esc(b.desc)}</small></button>`}).join("")}</div>`).join("")}
+
+
+$("badges").onclick=e=>{
+  const tile=e.target.closest("[data-badge]");
+  if(!tile)return;
+  const b=BADGES.find(b=>b.id===tile.dataset.badge);
+  const j=journey(),unlocked=b.val(j)>=b.goal;
+  const progress=$("badgeProgress"),value=unlocked?b.goal:Math.min(b.goal,b.now(j));
+  const label=b.id==="goal4"?"Best run":b.now!==b.val?"Current run":"Progress";
+  $("badgeName").textContent=b.name;
+  $("badgeDescription").textContent=b.desc;
+  $("badgeStatus").textContent=`${b.group} · ${unlocked?"Earned":"Yet to earn"}`;
+  $("badgeEmblem").className=unlocked?"badge on":"badge";
+  $("badgeEmblem").dataset.g=b.group;
+  $("badgeEmblem").firstElementChild.textContent=b.mark;
+  $("badgeProgressWrap").hidden=unlocked||b.goal===1;
+  $("badgeProgressLabel").textContent=`${label} · ${fmtK(value)} of ${fmtK(b.goal)}`;
+  progress.max=b.goal;
+  progress.value=value;
+  $("badgeDetails").showModal();
+};
 
 let calMonth=new Date();calMonth.setDate(1);let calSel=null;
 function renderCal(){

@@ -167,9 +167,26 @@
   <button class="share" id="shareWeek">Share my week</button>
   <section class="card group" id="badgesCard">
     <div class="kTop"><h3>Badges</h3><small class="note" id="bCount"></small></div>
+    <p class="note">Tap a badge to see how to earn it.</p>
     <div id="badges"></div>
   </section>
 </main>
+
+<dialog id="badgeDetails" aria-labelledby="badgeName" aria-describedby="badgeDescription">
+  <div class="sheet">
+    <div class="sheetHead">
+      <div id="badgeEmblem" class="badge" aria-hidden="true"><i></i></div>
+      <form method="dialog"><button class="iconbtn" aria-label="Close badge details" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+    </div>
+    <p class="note" id="badgeStatus"></p>
+    <h3 id="badgeName"></h3>
+    <p id="badgeDescription"></p>
+    <div id="badgeProgressWrap">
+      <label class="note" id="badgeProgressLabel" for="badgeProgress"></label>
+      <progress id="badgeProgress" value="0" max="1"></progress>
+    </div>
+  </div>
+</dialog>
 
 <!-- Settings: defaults for every practice -->
 <main class="wrap page" id="pSettings" hidden>
