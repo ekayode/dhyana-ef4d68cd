@@ -593,3 +593,12 @@ body[data-page="breath"]{--bg:var(--mailbg)}
 
 #sit .sitPause{margin-top:6px;min-height:44px;padding:8px 20px;border:1px solid currentColor;border-radius:999px;background:transparent;color:#dedee6;font:inherit}
 #sit.day .sitPause{color:#302d43}
+
+#together h4{margin:14px 0 4px}
+#togetherForm:not([hidden]){display:grid;gap:10px}
+#togetherForm label{display:grid;gap:4px;font-size:.875rem}
+#togetherForm input,#togetherForm select{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--sunk);background:var(--sunk);color:var(--fg);font:inherit}
+.togetherActions{display:flex;flex-wrap:wrap;gap:8px}
+#togetherRanks{padding-inline-start:1.6rem}
+#togetherRanks li{padding:6px 0;overflow-wrap:anywhere}
+#togetherStatus:empty{display:none}

@@ -698,6 +698,9 @@ $("menuBtn").onclick=$("avatar").onclick=()=>drawer(true);
 $("scrim").onclick=()=>drawer(false);
 $("dNav").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;drawer(false);go(b.dataset.go);if(b.dataset.to)$(b.dataset.to).scrollIntoView({block:"start"})};
 $("who").onclick=()=>{drawer(false);go("settings");$("setName").focus()};
+window.addEventListener("storage", event => {
+  if (document.body.dataset.page === "calendar" && [togetherKey, "sp-hist", null].includes(event.key)) renderTogether();
+});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("drawer").hidden)drawer(false)});
 $("toast").onclick=()=>{$("toast").hidden=true;go("calendar");$("badgesCard").scrollIntoView({block:"start"})};
 $("calPrev").onclick=()=>{calMonth.setMonth(calMonth.getMonth()-1);renderCal()};
@@ -706,6 +709,105 @@ $("calGrid").onclick=e=>{const b=e.target.closest(".cday");if(b){calSel=b.datase
 $("shareWeek").onclick=async()=>{const text=weekSummary();
   try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
   try{await navigator.clipboard.writeText(text);$("shareWeek").textContent="Copied. Paste it to a friend";setTimeout(()=>$("shareWeek").textContent="Share my week",2500)}catch(e){}};
+/* ---------- practice together ---------- */
+const togetherKey = "sp-together";
+
+function loadCommitment() {
+  try {
+    return JSON.parse(localStorage.getItem(togetherKey));
+  } catch {
+    return null;
+  }
+}
+
+function saveCommitment(commitment) {
+  try {
+    if (commitment) localStorage.setItem(togetherKey, JSON.stringify(commitment));
+    else localStorage.removeItem(togetherKey);
+  } catch {
+    $("togetherStatus").textContent = "Could not save on this device. Try again.";
+    return;
+  }
+  $("togetherStatus").textContent = "";
+  renderTogether();
+}
+
+function commitmentDates(commitment, today = new Date()) {
+  const [year, month, day] = commitment.start.split("-").map(Number);
+  const start = new Date(year, month - 1, day);
+  const end = new Date(year, month - 1, day + commitment.days - 1);
+  const keys = new Set();
+  for (const date = new Date(start); date <= end && date <= today; date.setDate(date.getDate() + 1)) {
+    keys.add(keyOf(date));
+  }
+  return { start, end, keys };
+}
+
+function renderTogether() {
+  const commitment = loadCommitment();
+  $("togetherForm").hidden = Boolean(commitment);
+  $("togetherActive").hidden = !commitment;
+  if (!commitment) return;
+
+  const { start, end, keys } = commitmentDates(commitment);
+  const today = dateKey();
+  const trackingToday = keys.has(today);
+  const history = histLoad();
+  const personalDays = [...keys].filter(key => history[key]?.length).length;
+  const partnerDays = commitment.checkIns.filter(key => keys.has(key)).length;
+  const ranked = [["You", personalDays], [commitment.partner, partnerDays]].sort((a, b) => b[1] - a[1]);
+  $("togetherRanks").replaceChildren(...ranked.map(([name, days]) => {
+    const row = document.createElement("li");
+    row.value = days === ranked[0][1] ? 1 : 2;
+    row.textContent = `${name} · ${days} of ${commitment.days}`;
+    return row;
+  }));
+
+  const dateLabel = date => date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  $("togetherPartnerName").textContent = `With ${commitment.partner}`;
+  $("togetherDates").textContent = (commitment.days === 1 ? dateLabel(start) : `${dateLabel(start)} – ${dateLabel(end)}`)
+    + (trackingToday ? "" : " · Finished");
+  $("togetherLog").textContent = commitment.checkIns.includes(today)
+    ? "Undo partner’s check-in"
+    : "Log partner’s sit today";
+  $("togetherLog").hidden = !trackingToday;
+  $("togetherEnd").textContent = trackingToday ? "End commitment" : "Clear results";
+}
+
+$("togetherForm").onsubmit = event => {
+  event.preventDefault();
+  if (loadCommitment()) {
+    renderTogether();
+    return;
+  }
+  const partner = $("togetherPartner").value.trim();
+  const duration = $("togetherDays");
+  const days = Number(duration.value);
+  if (!partner || !duration.value) {
+    $("togetherStatus").textContent = "Enter a partner name and choose a duration.";
+    return;
+  }
+  saveCommitment({ partner, days, start: dateKey(), checkIns: [] });
+  if ($("togetherForm").hidden) event.target.reset();
+};
+
+$("togetherLog").onclick = () => {
+  const commitment = loadCommitment();
+  const today = dateKey();
+  if (!commitment || !commitmentDates(commitment).keys.has(today)) {
+    renderTogether();
+    return;
+  }
+  const index = commitment.checkIns.indexOf(today);
+  if (index >= 0) commitment.checkIns.splice(index, 1);
+  else commitment.checkIns.push(today);
+  saveCommitment(commitment);
+};
+
+$("togetherEnd").onclick = () => {
+  if (loadCommitment() && confirm("Remove this commitment and its partner check-ins?")) saveCommitment(null);
+};
+
 /* ---------- pages: Home, Today, Calendar, Settings ---------- */
 const PAGES={home:"pHome",breath:"pBreath",today:"pToday",calendar:"pCal",settings:"pSettings"};
 function go(name){if(!PAGES[name])name="home";
@@ -714,7 +816,7 @@ function go(name){if(!PAGES[name])name="home";
   document.body.dataset.page=name;
   if(name==="today")renderQuote();
   if(name==="breath")renderBreath();
-  if(name==="calendar"){calMonth=new Date();calMonth.setDate(1);calSel=null;renderCal();renderKarma()}
+  if(name==="calendar"){calMonth=new Date();calMonth.setDate(1);calSel=null;renderCal();renderKarma();renderTogether()}
   if(name==="settings")renderSettings();
   if(name==="home")render();
   try{history.replaceState(null,"",name==="home"?location.pathname:"#"+name)}catch(e){}
