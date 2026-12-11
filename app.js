@@ -898,6 +898,24 @@ $("setName").oninput=e=>{prefs.name=e.target.value.trim();savePrefs();renderMe()
 $("clearHist").onclick=()=>{if(!confirm("Clear your practice history? Your calendar, streak, karma, badges and cycle days start again from zero."))return;
   try{for(const k of Object.keys(localStorage))if(/^sp-(hist|prog-|\d)/.test(k))localStorage.removeItem(k);localStorage.setItem("sp-hist","{}")}catch(e){}
   showCount();alert("History cleared.")};
+// Backup: every sp-* entry in one JSON file. Saved through the share sheet (Save to Files) where the phone offers it, else downloaded.
+function backupWhen(){const t=localStorage.getItem("sp-backup-at");$("backupWhen").textContent=t?`Last backup: ${new Date(+t).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}.`:"No backup saved yet."}
+$("backupSave").onclick=async()=>{const data={};for(const k of Object.keys(localStorage))if(k.startsWith("sp-")&&k!=="sp-backup-at")data[k]=localStorage.getItem(k);
+  const name=`dhyana-backup-${dateKey()}.json`,file=new File([JSON.stringify({app:"dhyana",saved:new Date().toISOString(),data})],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:"Dhyana backup"});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    localStorage.setItem("sp-backup-at",Date.now());backupWhen();toast("Backup saved.")}catch(e){if(e&&e.name!=="AbortError")toast("Couldn't save the backup.")}};
+$("backupLoad").onclick=()=>$("backupFile").click();
+$("backupFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  let b;try{b=JSON.parse(await f.text())}catch(err){}
+  if(!b||b.app!=="dhyana"||!b.data){toast("That file isn't a Dhyana backup.");return}
+  const days=Object.keys(JSON.parse(b.data["sp-hist"]||"{}")).length;
+  if(!confirm(`Restore the backup from ${new Date(b.saved).toLocaleDateString()}? It has ${days} day${days===1?"":"s"} of practice. Sits from both are kept; settings come from the backup.`))return;
+  const now=histLoad(),old=JSON.parse(b.data["sp-hist"]||"{}");
+  for(const [k,v] of Object.entries(b.data))if(k.startsWith("sp-"))localStorage.setItem(k,v);
+  for(const [day,list] of Object.entries(now)){const have=(old[day]=old[day]||[]).map(x=>JSON.stringify(x));list.forEach(x=>{if(!have.includes(JSON.stringify(x)))old[day].push(x)})}
+  localStorage.setItem("sp-hist",JSON.stringify(old));toast("Backup restored.");setTimeout(()=>location.reload(),900)};
+backupWhen();
 $("pastForm").onsubmit=e=>{e.preventDefault();const d=new Date($("pastWhen").value),mins=+$("pastMins").value;
   if(isNaN(d)||d>new Date()){toast("Pick a date and time that has already passed.");return}
   addPast($("pastPractice").value,d,mins);showCount();$("pastWhen").value="";toast(`Added ${pName($("pastPractice").value)}.`)};

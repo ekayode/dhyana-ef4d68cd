@@ -281,7 +281,9 @@
 
   <section class="card group">
     <h3>Your data</h3>
-    <p class="note">Your history, cycles and settings stay on this phone.</p>
+    <p class="note">Your history, cycles and settings stay on this phone, inside this copy of the app. Save a backup now and then, and you can bring everything back on a new phone or after reinstalling.</p>
+    <div class="backupRow"><button class="chip" id="backupSave">Save a backup</button><button class="chip" id="backupLoad">Restore a backup</button><input type="file" id="backupFile" accept="application/json,.json" hidden></div>
+    <p class="note" id="backupWhen"></p>
     <form class="pastForm" id="pastForm">
       <h4>Add a past session</h4>
       <div class="opt"><label class="label" for="pastPractice">Practice</label><select class="field" id="pastPractice"></select></div>
