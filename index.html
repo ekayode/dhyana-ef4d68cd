@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dhyana</title>
 <meta name="description" content="Daily meditation: the seven chakras, Yoga Nidra, mindful meditation, metta, body scan, So Hum and candle gazing.">
-<meta name="theme-color" content="#f5f1ea" id="themeColor">
+<meta name="theme-color" content="#11100f" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dhyana">
@@ -21,19 +21,20 @@
 <body data-page="home">
 
 <!-- Opening screen: fades out once the app has loaded -->
-<div id="splash" aria-hidden="true"><i class="glow"></i><span class="word">dhyana</span></div>
+<div id="splash" aria-hidden="true"><span class="word">dhyana</span></div>
 
 <!-- Home: greeting, today's practice, and every practice as a tile -->
 <main class="wrap page" id="pHome">
   <header class="homeTop">
     <button class="iconbtn flat" id="menuBtn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+    <span class="studioWordmark">dhyana</span>
     <div class="homeRight">
       <button class="karmaBtn" id="karmaBtn" aria-label="Karma points"><span class="kLvl"><i aria-hidden="true">✦</i><span id="karmaLvl">Seeker</span></span><b id="karmaPts">0</b></button>
-      <button class="avatar" id="avatar" aria-label="Open menu"></button>
+      <button class="avatar" id="avatar" aria-label="Open profile menu"></button>
     </div>
   </header>
 
-  <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span>.<br><em>Pick a practice</em> and <em>settle in</em></h1>
+  <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span>.</h1>
 
 
   <section class="hero" aria-labelledby="poolTitle">
@@ -108,7 +109,7 @@
     <div class="bwPickBtns"><button id="bwPickGo">Begin</button><button id="bwPickMore">Details</button></div>
   </section>
 
-  <div class="opt"><span class="label">How are you today?</span><div class="cats bwGoals" id="bwGoals" role="group" aria-label="Filter by how you feel"></div></div>
+  <div class="opt"><span class="label">How are you feeling today?</span><div class="cats bwGoals" id="bwGoals" role="group" aria-label="Filter by how you feel"></div></div>
 
   <div class="opt"><span class="label">Your level</span><div class="bwChips bwLevels" id="bwLevels" role="group" aria-label="Filter by level"></div></div>
 
@@ -234,7 +235,7 @@
 
   <section class="card group">
     <h3>Sessions</h3>
-    <div class="opt"><span class="label">Length</span><div class="chips scroll" id="setTime"></div>
+    <div class="opt"><span class="label" id="setTimeLabel">Length</span><div class="lengthGrid" id="setTime" role="group" aria-labelledby="setTimeLabel"></div>
       <p class="note">Used by every practice that can fit it. You can still change one practice's time on Home.</p></div>
     <div class="opt"><span class="label">Guidance</span><div class="seg"><button id="sGuided">Guided</button><button id="sSilent">No guidance</button></div></div>
     <div class="opt"><span class="label">Settle time after Begin</span><div class="seg" id="setSettle"></div></div>
@@ -295,11 +296,11 @@
 </main>
 
 <nav class="tabs" aria-label="Sections">
-  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></svg><span>Home</span></button>
-  <button data-go="breath"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5M3 14h15a2.5 2.5 0 1 1-2.5 2.5M3 19h7"/></svg><span>Breathe</span></button>
-  <button data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/></svg><span>Today</span></button>
-  <button data-go="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg><span>Calendar</span></button>
-  <button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Settings</span></button>
+  <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-6 8 6v8H4zM10 19v-5h4v5"/></svg><span>Home</span></button>
+  <button data-go="breath"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3M3.5 17c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3"/></svg><span>Breathe</span></button>
+  <button data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg><span>Today</span></button>
+  <button data-go="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10.5h16m-11 4.5h2"/></svg><span>Calendar</span></button>
+  <button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/></svg><span>Settings</span></button>
 </nav>
 
 <div id="sit" hidden>
@@ -314,6 +315,7 @@
     <div class="bwCue" id="bwCue" hidden><b id="bwWord"></b><span id="bwNum"></span></div>
     <div class="big step" id="sitStep"></div>
     <div class="small" id="sitSub"></div>
+    <p id="sitIntention" hidden></p>
     <button type="button" class="sitPause" id="sitPause">Pause</button>
     <div class="reward" id="sitReward" hidden></div>
   </div>

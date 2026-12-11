@@ -7,9 +7,10 @@ A daily meditation app, installable from the home screen. (It began as "Seven Po
 - `content/days.json`: the seven chakras (days, breaths, questions, seals).
 - `content/daily.json`: the Today tab's quotes and intentions, one per day in a fixed rotation. Add or edit entries freely.
 - `content/practices.json` and `content/practices/<id>.json`: every other practice. Each file holds its facts, cycles, the steps for Guided and No guidance, and every spoken line. An optional `pace` (`pause`, `stretch`, `gap`, `slower`) slows a practice's delivery: the app lengthens the pauses inside each recording as it loads and spaces lines evenly; Yoga Nidra uses it. Steps marked `flex` stretch or shrink when someone picks a different time (5 min to 2 hours); the rest keep their length. A new practice is a new file plus its id in `practices.json` and in `PRACTICES` in `sw.js`.
-- `app.js`: screens, session timing, bells, breath tones, voice cues.
+- `app.js`: screens, session timing, bells, breath tones and voice cues. The guided opening uses the current day’s intention from `content/daily.json` and the device’s speech voice.
+- `images/studio.jpg`: crop of Dhyana’s Sound room mood study.
 - `styles.css`, `index.html`: layout.
-- `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and work offline. `tools/icon.py` draws the icon (needs Pillow).
+- `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and work offline. `swift tools/icon.swift` redraws the icon on macOS.
 - `content/breathwork.json`: the Breathwork library, 28 exercises that each run as a whole sit. Each has its `pattern` of phases as `[type, seconds, label]` (type is `in`, `out`, `hold`, `holdout`, `pump` or `free`; a `left` or `right` label also picks the nostril cue), written details, the goals it suits (`tags`), its technique (`tech`), where it works (`where`) and an optional `max` number of minutes. The Filters sheet is `BW_FILTERS` in `app.js`. Each also has an `intro`, the guru's spoken introduction (what it is, what it helps, how to do it), played before the breathing when guidance is on. The breath cues reuse the ones already recorded, so a new exercise needs only its intro recorded (`node tools/voice.mjs record <voiceId>` picks it up).
 - `audio/`: the voice recordings (ElevenLabs, designed voice "Guru Pathik", model Eleven v4), listed in `audio/clips.json`.
 - `tools/voice.mjs`: records the spoken lines. Run it with no arguments for help.

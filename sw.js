@@ -1,11 +1,11 @@
 // Offline support. App files: network first (so updates show on the next open), cache when offline.
 // Fonts: cache first, saved the first time they load.
 // Bump VERSION whenever you change any app file so phones refresh their saved copy.
-const VERSION = "sp-v44";
+const VERSION = "sp-v47";
 const PRACTICES = ["nidra", "kriya", "metta", "vipassana", "sohum", "trataka"]; // same list as content/practices.json
 const APP = ["./", "index.html", "styles.css", "app.js", "scenes.js", "music.js", "content/days.json", "content/daily.json", "content/practices.json",
   ...PRACTICES.map(id => `content/practices/${id}.json`), "content/breathwork.json", "manifest.webmanifest",
-  "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
+  "images/studio.jpg", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 const fresh = u => new Request(u, { cache: "reload" }); // skips the browser's HTTP cache, which can still hold the previous version
 
 // The voice recordings listed in audio/clips.json, so every day's voice works offline.

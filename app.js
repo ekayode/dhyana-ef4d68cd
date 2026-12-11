@@ -7,11 +7,11 @@ let cur=0, segs=[], segI=-1, segElapsed=0, running=false, inSession=false, done=
 // mode: guided | silent. time: minutes chosen on Home per practice (0 = the practice's own length). defTime: the Settings default for every practice.
 // goal: days per week. settle: seconds after Begin (null = the content default). theme: auto (light 6 am to 6 pm, dark otherwise) | light | dark.
 // name: what the greeting calls you.
-const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"auto",name:"",bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
+const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"dark",name:"",bwVoice:true,bwSaved:[],scene:"dark",music:true};
 try{const p=JSON.parse(localStorage.getItem("sp-prefs")||"{}");Object.assign(prefs,p);delete prefs.len;prefs.time=prefs.time||{}}catch(e){}
 const DAY_FROM=6,NIGHT_FROM=18; // Automatic: light from 6 am, dark from 6 pm
 function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=DAY_FROM&&h<NIGHT_FROM?"light":"dark"):prefs.theme;
-  document.documentElement.dataset.theme=t;const m=document.getElementById("themeColor");if(m)m.content=t==="dark"?"#121214":"#f5f1ea"}
+  document.documentElement.dataset.theme=t;const m=document.getElementById("themeColor");if(m)m.content=t==="dark"?"#11100f":"#f5f1ea"}
 applyTheme();setInterval(applyTheme,60000);
 const canSpeak="speechSynthesis" in window;
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
@@ -349,6 +349,7 @@ function timeLeft(){if(!inSession)return done?0:total();if(segI<0)return total()
 function drawClock(){
   const l=timeLeft(),t=fmt(l);let now;
   if(!inSession)now=done?(bw?"Complete. Let your breath be natural.":P()?P().doneText:"Complete. Carry the seal with you."):`Ready · ${segs.length} step${segs.length>1?"s":""}`;
+  else if(openingIntention)now="";
   else if(segI<0)now=`Settling · starts in ${fmt(SETTLE-segElapsed)}`;
   else now=bw?"":`${segs[segI].name} · ${fmt(segs[segI].dur-segElapsed)} left`;
   if($("sitClock").textContent!==t)$("sitClock").textContent=t;
@@ -430,6 +431,7 @@ let deviceVoice=null;
 function pickVoice(){if(!canSpeak)return;const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
   deviceVoice=vs.find(v=>/Samantha|Daniel|Google UK English Male|Karen|Moira|Serena/i.test(v.name))||vs[0]||null}
 if(canSpeak){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let openingIntention="";
 let voiceGen=0; // goes up whenever the voice is stopped, so a line still waiting for its recording is dropped
 function playClip(id,doneFn,waited){
   doneFn=doneFn||(()=>{});
@@ -445,10 +447,10 @@ function playClip(id,doneFn,waited){
     // If the audio is stalled, onended never fires; the timeout keeps one stuck line from silencing the rest.
     let fired=false;const fin=()=>{if(!fired&&curSrc===s){fired=true;curSrc=null;doneFn()}};
     curSrc=s;s.onended=fin;s.start();setTimeout(fin,(buf.duration+2)*1000);return}
-  const text=clipText(id);
+  const text=id==="daily-intention"?openingIntention:clipText(id);
   if(!canSpeak||!text){doneFn();return}
-  try{let fired=false;const fin=()=>{if(!fired){fired=true;doneFn()}};
-    const u=new SpeechSynthesisUtterance(text.replace(/\.\.\./g,","));if(deviceVoice)u.voice=deviceVoice;u.rate=.8;u.pitch=.95;u.onend=fin;
+  try{const gen=voiceGen;let fired=false;const fin=()=>{if(!fired&&gen===voiceGen){fired=true;doneFn()}};
+    const u=new SpeechSynthesisUtterance(text.replace(/\.\.\./g,","));if(deviceVoice)u.voice=deviceVoice;u.rate=.8;u.pitch=.95;u.onend=fin;u.onerror=fin;
     speechSynthesis.speak(u);setTimeout(fin,text.length*85+2500)} // onend can fail to fire on iOS
   catch(e){doneFn()}
 }
@@ -474,16 +476,35 @@ function phaseIdx(seg,t){const len=seg.pattern.reduce((a,p)=>a+p[1],0);let x=t%l
 function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0};
   const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;
   if(s.bell)bell(1);$("sitStep").textContent=bw||segs.length<2?s.name:`Step ${i+1} of ${segs.length}`}
+function showOpeningIntention(text){
+  openingIntention=text;
+  $("sitIntention").hidden=!text;
+  $("sitIntention").textContent=text;
+  $("sitStep").textContent=text?"Intention":"Settling";
+}
 function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
-  $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;$("sitStep").textContent="Settling";
+  const withGuidance=bw?prefs.bwVoice:guided();
+  const intention=withGuidance&&prefs.voice&&canSpeak?quoteFor(new Date())?.intention:"";
+  $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
+  showOpeningIntention(intention||"");
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(bw?prefs.bwVoice:guided())setTimeout(()=>{if(running&&segI<0)speak(["common-settle"])},600);
+  if(intention)speak(["daily-intention"]);
+  else if(withGuidance&&prefs.voice)queueSettle();
+}
+function queueSettle(){
+  const gen=voiceGen;
+  setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak(["common-settle"])},600);
 }
 function run(){running=true;last=performance.now();clearInterval(timer);timer=setInterval(()=>{tick();drawClock()},100)}
 function tick(){
-  const now=performance.now(),dt=Math.min((now-last)/1000,1);last=now;segElapsed+=dt;
+  const now=performance.now(),dt=Math.min((now-last)/1000,1);last=now;
+  if(openingIntention){
+    if(speaking||heldLines.length)return;
+    showOpeningIntention("");queueSettle();return;
+  }
+  segElapsed+=dt;
   if(segI===-1){if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}
   const seg=segs[segI];
   if(segElapsed>=seg.dur){if(seg.waitVoice&&(speaking||voiceQ.length)&&segElapsed<seg.dur+20)return; // let the guru finish
@@ -519,8 +540,8 @@ function pause(why){if(!running)return;stop();holdVoice();musicStop(1.5);$("sitL
 $("begin").onclick=begin;
 $("sitPause").onclick=()=>{if(running){pause();$("resume").focus()}};
 $("resume").onclick=()=>{wakeAudio();if(prefs.music)musicStart(ac());$("paused").hidden=true;$("sitLive").hidden=false;run();keepAwake();
-  const held=heldLines;heldLines=[];if(held.length)setTimeout(()=>{if(running)speak(held)},800)};
-$("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
+  const held=heldLines;heldLines=[];if(held.length)speak(held)};
+$("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];showOpeningIntention("");inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
 $("tVoice").onclick=()=>{prefs.voice=!prefs.voice;savePrefs();syncToggles()};
 $("tMusic").onclick=()=>{prefs.music=!prefs.music;savePrefs();syncToggles()};
 $("tTones").onclick=()=>{prefs.tones=!prefs.tones;savePrefs();syncToggles()};
@@ -596,7 +617,7 @@ const bwBook='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0
 function bwSuggest(){const hr=new Date().getHours(),[tag,why]=hr<5?["sleep","For the small hours"]:hr<11?["focus","To start your morning"]:hr<15?["focus","For the middle of the day"]:hr<19?["balance","For this afternoon"]:hr<22?["calm","To wind down this evening"]:["sleep","Before you sleep"];
   const pool=BW.filter(x=>x.tags.includes(tag)&&x.level==="Beginner");return {ex:pool[dayNum(dateKey())%pool.length],why}}
 function renderBreath(){if(!BW.length)return;
-  const {ex,why}=bwSuggest(),pick=$("bwPick"),m=Math.min(ex.def||10,ex.max||30);pick.style.setProperty("--c",BW_C[ex.group]);pick.dataset.bw=ex.id;pick.dataset.mins=m;
+  const {ex,why}=bwSuggest(),pick=$("bwPick"),m=Math.min(ex.def||10,ex.max||30);pick.dataset.bw=ex.id;pick.dataset.mins=m;
   $("bwPickWhy").textContent=why;$("bwPickName").textContent=ex.name;$("bwPickLine").textContent=ex.line;
   $("bwPickShape").innerHTML=bwShape(ex,320,52,true);$("bwPickRhythm").textContent=bwRhythm(ex);$("bwPickGo").textContent=`Begin · ${m} min`;
   $("bwGoals").innerHTML=BW_GOALS.map(([id,t,ic])=>`<button data-goal="${id}" aria-pressed="${id===bwGoal}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
@@ -610,7 +631,7 @@ function bwResults(){const tried=bwTried(),list=bwMatch(tried),n=bwSelCount();
   $("bwActive").innerHTML=BW_SHEET.flatMap(f=>bwSel[f.key].map(v=>`<button data-key="${f.key}" data-v="${v}" aria-label="Remove ${f.opts.find(o=>o[0]===v)[1]}">${f.opts.find(o=>o[0]===v)[1]}<i aria-hidden="true">×</i></button>`)).join("");
   const LEVELS_ORDER=["Beginner","Intermediate","Advanced"];
   $("bwList").innerHTML=list.length?Object.keys(BW_C).map(g=>{const rows=list.filter(x=>x.group===g).sort((a,b)=>LEVELS_ORDER.indexOf(a.level)-LEVELS_ORDER.indexOf(b.level));
-    return rows.length?`<h2 class="bwHead"><i style="--c:${BW_C[g]}"></i>${g}<small>${rows.length}</small></h2>`+rows.map((x,i)=>`<article class="bwRow" style="--c:${BW_C[x.group]};--i:${Math.min(i,8)};--t:${Math.min(Math.max(x.pattern.reduce((a,p)=>a+p[1],0),5),16)}s"><button class="bwMain" data-bw="${x.id}"><span class="bwTile">${BWICON[x.id]?`<svg class="bwIcon" viewBox="0 0 32 32" aria-hidden="true">${BWICON[x.id]}</svg>`:bwShape(x,64,bwDigits(x)?30:44)}<small>${bwDigits(x)}</small></span><span class="bwTxt"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em><span class="bwLvl" data-l="${LEVELS_ORDER.indexOf(x.level)}" aria-hidden="true"><i></i><i></i><i></i></span>${x.level}${tried.has(x.id)?" · Done before":""}</em></span></button><button class="bwSave" data-save="${x.id}" aria-pressed="${prefs.bwSaved.includes(x.id)}" aria-label="Save ${esc(x.name)}">${bwBook}</button></article>`).join(""):""}).join(""):
+    return rows.length?`<h2 class="bwHead"><i aria-hidden="true"></i>${g}<small>${rows.length}</small></h2>`+rows.map(x=>`<article class="bwRow"><button class="bwMain" data-bw="${x.id}"><span class="bwTile">${BWICON[x.id]?`<svg class="bwIcon" viewBox="0 0 32 32" aria-hidden="true">${BWICON[x.id]}</svg>`:bwShape(x,64,bwDigits(x)?30:44)}<small>${bwDigits(x)}</small></span><span class="bwTxt"><b>${esc(x.name)}</b><small>${esc(x.line)}</small><em><span class="bwLvl" data-l="${LEVELS_ORDER.indexOf(x.level)}" aria-hidden="true"><i></i><i></i><i></i></span>${x.level}${tried.has(x.id)?" · Done before":""}</em></span></button><button class="bwSave" data-save="${x.id}" aria-pressed="${prefs.bwSaved.includes(x.id)}" aria-label="Save ${esc(x.name)}">${bwBook}</button></article>`).join(""):""}).join(""):
     `<div class="bwEmpty"><b>Nothing fits all of that</b><p class="note">Try removing a filter.</p></div>`}
 function bwClearAll(){bwGoal="all";bwQ="";$("bwSearch").value="";BW_FILTERS.forEach(f=>bwSel[f.key]=[]);renderBreath()}
 function bwToggleSave(id){const s=prefs.bwSaved,i=s.indexOf(id);if(i<0)s.push(id);else s.splice(i,1);savePrefs();bwResults();
@@ -619,7 +640,7 @@ function bwFiltersDraw(){const tried=bwTried();
   $("bwFilterGroups").innerHTML=BW_SHEET.map(f=>`<div class="opt"><span class="label">${f.label}</span><div class="bwChips">${f.opts.map(([v,t,ic])=>`<button data-key="${f.key}" data-v="${v}" aria-pressed="${bwSel[f.key].includes(v)}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("")}</div></div>`).join("");
   const n=bwMatch(tried).length;$("bwFilterShow").textContent=`Show ${n} exercise${n===1?"":"s"}`;$("bwFilterReset").disabled=!bwSelCount()}
 function bwShow(id){const x=BW.find(b=>b.id===id);if(!x)return;bwOpen=x;bwMins=Math.min(x.def||10,x.max||30);
-  const sheet=$("bwSheet");sheet.style.setProperty("--c",BW_C[x.group]);
+  const sheet=$("bwSheet");
   $("bwName").textContent=x.name;$("bwSkt").textContent=[x.skt,x.group,x.level].join(" · ");$("bwRhythm").textContent=bwRhythm(x);$("bwSheetShape").innerHTML=bwShape(x,320,72,true);
   $("bwSave").setAttribute("aria-pressed",prefs.bwSaved.includes(x.id));
   $("bwHow").innerHTML=x.how.map(t=>`<li>${esc(t)}</li>`).join("");$("bwBenefits").innerHTML=x.benefits.map(t=>`<li>${esc(t)}</li>`).join("");
@@ -661,11 +682,11 @@ function bwStart(){bw=bwOpen;if($("bwSheet").open)$("bwSheet").close();document.
   $("sit").classList.add("bw");$("bwCue").hidden=true;begin()}
 // The word, the count and the glow on the eyes-closed screen.
 let bwAt=0;
-function bwPhase(p,seg){bwAt=segElapsed;$("bwCue").hidden=false;$("bwWord").textContent=p[3];
+function bwPhase(p,seg){bwAt=segElapsed;$("sit").dataset.ph=p[0];$("bwCue").hidden=false;$("bwWord").textContent=p[3];
   const g=document.querySelector(".sitDial .glow"),scale={in:1.3,out:.72}[p[0]];g.style.transitionDuration=p[1]+"s";
   if(scale)g.style.transform=`scale(${scale})`;else if(p[0]==="pump"||p[0]==="free")g.style.transform="scale(1)"}
 function bwCount(p,seg){const n=seg.pattern.length>1?Math.max(1,Math.ceil(p[1]-(segElapsed-bwAt))):"";if($("bwNum").textContent!==String(n))$("bwNum").textContent=n}
-function bwEnd(){if(!bw)return;bw=null;$("sit").classList.remove("bw");$("bwCue").hidden=true;const g=document.querySelector(".sitDial .glow");g.style.transform="";g.style.transitionDuration="";render()}
+function bwEnd(){if(!bw)return;bw=null;delete $("sit").dataset.ph;$("sit").classList.remove("bw");$("bwCue").hidden=true;const g=document.querySelector(".sitDial .glow");g.style.transform="";g.style.transitionDuration="";render()}
 $("bwGoals").onclick=e=>{const b=e.target.closest("[data-goal]");if(!b)return;bwGoal=b.dataset.goal===bwGoal?"all":b.dataset.goal;
   document.querySelectorAll("#bwGoals button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.goal===bwGoal));bwResults()};
 $("bwSearch").oninput=e=>{bwQ=e.target.value;bwResults()};
@@ -821,7 +842,13 @@ function go(name){if(!PAGES[name])name="home";
   if(name==="home")render();
   try{history.replaceState(null,"",name==="home"?location.pathname:"#"+name)}catch(e){}
   scrollTo(0,0)}
-document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
+function openPageFromHash(){
+  const target=location.hash.slice(1);
+  go(target==="together"?"calendar":target);
+  if(target==="together")$("together").scrollIntoView({block:"start"});
+}
+window.addEventListener("hashchange",()=>{if(DAYS.length&&!inSession)openPageFromHash()});
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("[data-go]");if(!b)return;if(b.dataset.go==="today")qOff=0;go(b.dataset.go)};
 
 // Today: one quote and intention per day, the same for everyone on that date.
 const THEME_C={Mindfulness:"#2f8f83",Courage:"#d0782a",Devotion:"#c25a86",Motivation:"#c2413a",Wisdom:"#5b54c9",Patience:"#3f7fb5",Surrender:"#4f7f9f",Compassion:"#c25a86",Gratitude:"#a8772f",Discipline:"#6a6f7a"};
@@ -847,7 +874,6 @@ const SETTLES=[5,10,20,30],GOALS=[0,1,2,3,4,5,6,7];
 function renderSettings(){
   $("setTime").innerHTML=[`<button data-time="0" aria-pressed="${!prefs.defTime}">Each practice's own</button>`,
     ...TIMES.map(m=>`<button data-time="${m}" aria-pressed="${prefs.defTime===m}">${timeLabel(m)}</button>`)].join("");
-  const tc=$("setTime"),on=tc.querySelector('[aria-pressed="true"]');if(on)tc.scrollLeft=Math.max(0,on.offsetLeft-tc.clientWidth/2+on.offsetWidth/2);
   $("sGuided").setAttribute("aria-pressed",prefs.mode!=="silent");$("sSilent").setAttribute("aria-pressed",prefs.mode==="silent");
   $("setSettle").innerHTML=SETTLES.map(n=>`<button data-settle="${n}" aria-pressed="${SETTLE===n}">${n} sec</button>`).join("");
   $("setGoal").innerHTML=GOALS.map(n=>`<button data-goal="${n}" aria-pressed="${prefs.goal===n}">${n||"Off"}</button>`).join("");
@@ -859,7 +885,9 @@ function renderSettings(){
   if(document.activeElement!==$("setName"))$("setName").value=prefs.name||"";
   const ps=$("pastPractice"),keep=ps.value||prefs.practice;ps.innerHTML=["chakras",...ORDER,"breath"].map(id=>`<option value="${id}">${esc(pName(id))}</option>`).join("");ps.value=keep;
 }
-$("setTime").onclick=e=>{const b=e.target.closest("[data-time]");if(!b)return;prefs.defTime=+b.dataset.time;prefs.time={};savePrefs();renderSettings()}; // a new default applies everywhere
+$("setTime").onclick=e=>{const b=e.target.closest("[data-time]");if(!b)return;prefs.defTime=+b.dataset.time;prefs.time={};savePrefs();
+  $("setTime").querySelectorAll("button").forEach(option=>option.setAttribute("aria-pressed",String(option===b)));
+}; // a new default applies everywhere
 $("sGuided").onclick=()=>{prefs.mode="guided";savePrefs();renderSettings()};
 $("sSilent").onclick=()=>{prefs.mode="silent";savePrefs();renderSettings()};
 $("setSettle").onclick=e=>{const b=e.target.closest("[data-settle]");if(!b)return;prefs.settle=SETTLE=+b.dataset.settle;savePrefs();renderSettings()};
@@ -896,7 +924,7 @@ Promise.all([
   practices.forEach(p=>PR[p.id]=p);ORDER=practices.map(p=>p.id);
   if(prefs.practice!=="chakras"&&!PR[prefs.practice])prefs.practice="chakras";
   todayIdx=DAYS.findIndex(d=>d.dow===new Date().getDay());cur=todayIdx;
-  greet();showCount();syncToggles();go((location.hash||"").slice(1));
+  greet();showCount();syncToggles();openPageFromHash();
   hideSplash();
 });
 /* ---------- opening screen ---------- */
