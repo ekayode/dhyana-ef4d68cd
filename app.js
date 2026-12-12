@@ -7,7 +7,7 @@ let cur=0, segs=[], segI=-1, segElapsed=0, running=false, inSession=false, done=
 // mode: guided | silent. time: minutes chosen on Home per practice (0 = the practice's own length). defTime: the Settings default for every practice.
 // goal: days per week. settle: seconds after Begin (null = the content default). theme: auto (light 6 am to 6 pm, dark otherwise) | light | dark.
 // name: what the greeting calls you.
-const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"dark",name:"",bwVoice:true,bwSaved:[],scene:"dark",music:true};
+const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"dark",name:"",bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
 try{const p=JSON.parse(localStorage.getItem("sp-prefs")||"{}");Object.assign(prefs,p);delete prefs.len;prefs.time=prefs.time||{}}catch(e){}
 const DAY_FROM=6,NIGHT_FROM=18; // Automatic: light from 6 am, dark from 6 pm
 function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=DAY_FROM&&h<NIGHT_FROM?"light":"dark"):prefs.theme;
@@ -473,7 +473,7 @@ function onVoiceIdle(){const seg=segs[segI];if(seg&&seg.pattern&&seg.paceFrom==n
 function keepAwake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wake=w).catch(()=>{})}catch(e){}}
 function phaseIdx(seg,t){const len=seg.pattern.reduce((a,p)=>a+p[1],0);let x=t%len,k=0,cyc=Math.floor(t/len);
   for(;k<seg.pattern.length;k++){if(x<seg.pattern[k][1])break;x-=seg.pattern[k][1]}return cyc*100+k}
-function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0};
+function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0};$("sitIntention").hidden=true;
   const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;
   if(s.bell)bell(1);$("sitStep").textContent=bw||segs.length<2?s.name:`Step ${i+1} of ${segs.length}`}
 function showOpeningIntention(text){
@@ -486,12 +486,12 @@ function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
-  const intention=withGuidance&&prefs.voice&&canSpeak?quoteFor(new Date())?.intention:"";
+  // Today's intention sits on screen while you settle; the guru's recorded voice speaks first (the phone's own voice can be muted by the silent switch).
+  const intention=withGuidance?quoteFor(new Date())?.intention:"";
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
-  showOpeningIntention(intention||"");
+  showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(intention)speak(["daily-intention"]);
-  else if(withGuidance&&prefs.voice)queueSettle();
+  if(withGuidance&&prefs.voice)queueSettle();
 }
 function queueSettle(){
   const gen=voiceGen;
