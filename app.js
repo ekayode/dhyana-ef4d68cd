@@ -9,6 +9,8 @@ let cur=0, segs=[], segI=-1, segElapsed=0, running=false, inSession=false, done=
 // name: what the greeting calls you.
 const prefs={voice:true,tones:true,mode:"guided",practice:"chakras",time:{},defTime:0,goal:5,settle:null,theme:"dark",name:"",bwVoice:true,bwSaved:[],scene:"shuffle",music:true};
 try{const p=JSON.parse(localStorage.getItem("sp-prefs")||"{}");Object.assign(prefs,p);delete prefs.len;prefs.time=prefs.time||{}}catch(e){}
+// Once: phones that picked up the black screen as a saved default go back to the sky scenes.
+if(!prefs.sceneV2){if(prefs.scene==="dark")prefs.scene="shuffle";prefs.sceneV2=true;try{localStorage.setItem("sp-prefs",JSON.stringify(prefs))}catch(e){}}
 const DAY_FROM=6,NIGHT_FROM=18; // Automatic: light from 6 am, dark from 6 pm
 function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=DAY_FROM&&h<NIGHT_FROM?"light":"dark"):prefs.theme;
   document.documentElement.dataset.theme=t;const m=document.getElementById("themeColor");if(m)m.content=t==="dark"?"#11100f":"#f5f1ea"}
@@ -517,7 +519,7 @@ function tick(){
     if(seg.paceFrom==null&&segElapsed>25)seg.paceFrom=segElapsed; // in case the introduction never reports finishing
     if(seg.paceFrom!=null&&segElapsed>=seg.paceFrom){
       const pi=phaseIdx(seg,segElapsed-seg.paceFrom),p=seg.pattern[pi%100];
-      if(pi!==lastPhase){lastPhase=pi;tone(p[0],p[1]);if(!speaking&&segElapsed<seg.guideUntil&&p[1]>=3)playClip(clipId(p[2]));if(bw)bwPhase(p,seg)}
+      if(pi!==lastPhase){lastPhase=pi;tone(p[0],p[1]);if(!speaking&&segElapsed<seg.guideUntil){const id=bw?bwCueFor(seg.pattern,pi%100,rot):p[1]>=3&&clipId(p[2]);if(id)playClip(id)};if(bw)bwPhase(p,seg)}
       if(bw)bwCount(p,seg);
       if(p[0]==="pump"){tickAcc+=dt;if(tickAcc>=.9){tickAcc=0;tone("tick")}}
     }
@@ -567,6 +569,13 @@ const BW_GOALS=[["all","All",""],
   ["cool","Too hot",'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>']];
 const bwHolds=x=>x.pattern.some(p=>p[0]==="hold"||p[0]==="holdout");
 // Recorded cue for a breath phase: three takes of in and out in turn, the nostril cues from Tuesday's pool, the pump from Wednesday's.
+// Which cue to speak for phase k. Short phases are only spoken when they are part of a run (in, in, in): the first says
+// "Breathe in...", the rest "And in...". Other short phases stay silent so fast rhythms don't chatter.
+function bwCueFor(pat,k,r){const p=pat[k],n=pat.length,dir=p[2]==="in"||p[2]==="out",
+    prevSame=n>1&&pat[(k-1+n)%n][2]===p[2],run=n>1&&(prevSame||pat[(k+1)%n][2]===p[2]);
+  if(p[1]<3&&!(run&&p[1]>=1.5))return null;
+  if(run&&dir)return `common-${p[2]}_${prevSame?"c":"a"}`;
+  return bwCueId(p[2],r)}
 function bwCueId(key,r){if(key==="in"||key==="out")return `common-${key}_${"abc"[r[key]++%3]}`;
   return /_(left|right)$/.test(key)?"tue-"+key:key==="pump"?"wed-pump":"common-"+key}
 const bwTried=()=>new Set(Object.values(histLoad()).flat().map(e=>e[3]).filter(Boolean));
@@ -659,7 +668,7 @@ function bwPrevTick(){const p=prev;if(!p)return;const t=(performance.now()-p.t0)
   const ph=p.pat[k],idx=Math.floor(t/p.T)*100+k,n=p.pat.length>1?Math.max(1,Math.ceil(ph[1]-x)):"";
   const html=`${esc(ph[3])}${n?`<b>${n}</b>`:""}`;if($("bwPrevCue").innerHTML!==html)$("bwPrevCue").innerHTML=html;
   if(p.sound&&t>=p.until){p.sound=false;bwPrevBtn()}
-  if(idx!==p.last){p.last=idx;bwPrevPhase(ph);if(p.sound){tone(ph[0],ph[1]);if(prefs.voice&&prefs.bwVoice&&ph[1]>=3)playClip(bwCueId(ph[2],p.rot))}}
+  if(idx!==p.last){p.last=idx;bwPrevPhase(ph);if(p.sound){tone(ph[0],ph[1]);if(prefs.voice&&prefs.bwVoice){const id=bwCueFor(p.pat,k,p.rot);if(id)playClip(id)}}}
   if(p.sound&&ph[0]==="pump"&&prefs.tones){p.tick+=.1;if(p.tick>=.9){p.tick=0;tone("tick")}}
   bwPrevBtn()}
 // The preview panel swells on the in-breath and settles on the out-breath, and the cue pops on each new phase.
