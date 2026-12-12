@@ -488,12 +488,16 @@ function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
-  // Today's intention sits on screen while you settle; the guru's recorded voice speaks first (the phone's own voice can be muted by the silent switch).
-  const intention=withGuidance?quoteFor(new Date())?.intention:"";
+  // Today's intention (drawn from the quote of the day) stays on screen while you settle. In a guided sit the guru offers it
+  // first, in his recorded voice, and the settling starts once he has finished.
+  const q=withGuidance?quoteFor(new Date()):null,intention=q?q.intention:"",introId=q&&!bw?`daily-${QUOTES.indexOf(q)}`:"",
+    spoken=introId&&prefs.voice&&CLIPS&&CLIPS.clips[introId];
+  if(spoken)loadClips([introId]);
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
-  showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention;
+  showOpeningIntention(spoken?intention:"");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(withGuidance&&prefs.voice)queueSettle();
+  if(spoken)speak([introId]);
+  else if(withGuidance&&prefs.voice)queueSettle();
 }
 function queueSettle(){
   const gen=voiceGen;
@@ -504,7 +508,7 @@ function tick(){
   const now=performance.now(),dt=Math.min((now-last)/1000,1);last=now;
   if(openingIntention){
     if(speaking||heldLines.length)return;
-    showOpeningIntention("");queueSettle();return;
+    openingIntention="";$("sitStep").textContent="Settling";queueSettle();return;
   }
   segElapsed+=dt;
   if(segI===-1){if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}

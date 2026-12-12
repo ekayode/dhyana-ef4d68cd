@@ -84,6 +84,8 @@ function allLines() {
   }
   // Breathwork: the guru's introduction to each exercise (its breath cues reuse the common ones).
   for (const x of JSON.parse(readFileSync(join(ROOT, "content", "breathwork.json"), "utf8"))) if (x.intro) lines[`bw-${x.id}-intro`] = x.intro;
+  // Today: the guru offers the day's intention at the start of a guided sit.
+  JSON.parse(readFileSync(join(ROOT, "content", "daily.json"), "utf8")).forEach((q, i) => { if (q.say) lines[`daily-${i}`] = q.say; });
   return lines;
 }
 
