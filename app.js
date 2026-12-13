@@ -530,7 +530,7 @@ function tick(){
     if(seg.paceFrom==null&&segElapsed>25)seg.paceFrom=segElapsed; // in case the introduction never reports finishing
     if(seg.paceFrom!=null&&segElapsed>=seg.paceFrom){
       const pi=phaseIdx(seg,segElapsed-seg.paceFrom),p=seg.pattern[pi%100];
-      if(pi!==lastPhase){lastPhase=pi;tone(p[0],p[1]);if(!speaking&&segElapsed<seg.guideUntil){const id=bw?bwCueFor(seg.pattern,pi%100,rot):p[1]>=3&&clipId(p[2]);if(id)playClip(id)};if(bw)bwPhase(p,seg)}
+      if(pi!==lastPhase){lastPhase=pi;tone(p[0],p[1]);if(!speaking&&segElapsed<seg.guideUntil&&(seg.guideRounds==null||Math.floor(pi/100)<seg.guideRounds)){const id=bw?bwCueFor(seg.pattern,pi%100,rot):p[1]>=3&&clipId(p[2]);if(id)playClip(id)};if(bw)bwPhase(p,seg)}
       if(bw)bwCount(p,seg);
       if(p[0]==="pump"){tickAcc+=dt;if(tickAcc>=.9){tickAcc=0;tone("tick")}}
     }
