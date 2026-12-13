@@ -1,0 +1,11 @@
+{
+  "appId": "com.ekayode.dhyana",
+  "appName": "Dhyana",
+  "webDir": "www",
+  "backgroundColor": "#11100f",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#11100f",
+    "allowsLinkPreview": false
+  }
+}

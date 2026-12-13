@@ -2,7 +2,7 @@ import AppKit
 import CoreText
 
 // Run from the app folder with swift tools/icon.swift.
-let sizes = [("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180)]
+let sizes = [("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180), ("icon-1024.png", 1024)] // icon-1024: flatten it (no transparency) into ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
 for (name, size) in sizes {
     let image = NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
         NSColor(srgbRed: 17 / 255.0, green: 16 / 255.0, blue: 15 / 255.0, alpha: 1).setFill()

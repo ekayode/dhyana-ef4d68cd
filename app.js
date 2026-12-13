@@ -16,7 +16,8 @@ function applyTheme(){const h=new Date().getHours(),t=prefs.theme==="auto"?(h>=D
   document.documentElement.dataset.theme=t;const m=document.getElementById("themeColor");if(m)m.content=t==="dark"?"#11100f":"#f5f1ea"}
 applyTheme();setInterval(applyTheme,60000);
 const canSpeak="speechSynthesis" in window;
-const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isApp=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()); // running as the iPhone app
+const standalone=isApp||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const P=()=>PR[prefs.practice]||null; // the current practice file; null means the seven chakras
 
 // The five steps of every chakra sit. All the teaching comes first; then a long silent meditation and a short seal.
@@ -352,7 +353,7 @@ function drawClock(){
   const l=timeLeft(),t=fmt(l);let now;
   if(!inSession)now=done?(bw?"Complete. Let your breath be natural.":P()?P().doneText:"Complete. Carry the seal with you."):`Ready · ${segs.length} step${segs.length>1?"s":""}`;
   else if(openingIntention)now="";
-  else if(segI<0)now=`Settling · starts in ${fmt(SETTLE-segElapsed)}`;
+  else if(segI<0)now=intro&&intro.state==="after"?"":`Settling · starts in ${fmt(Math.max(0,settleLen()-segElapsed))}`;
   else now=bw?"":`${segs[segI].name} · ${fmt(segs[segI].dur-segElapsed)} left`;
   if($("sitClock").textContent!==t)$("sitClock").textContent=t;
   if($("sitSub").textContent!==now)$("sitSub").textContent=now;
@@ -488,17 +489,22 @@ function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
-  // Today's intention (drawn from the quote of the day) stays on screen while you settle. In a guided sit the guru offers it
-  // first, in his recorded voice, and the settling starts once he has finished.
-  const q=withGuidance?quoteFor(new Date()):null,intention=q?q.intention:"",introId=q&&!bw?`daily-${QUOTES.indexOf(q)}`:"",
+  // Today's intention, drawn from the quote of the day. In a guided sit the guru first settles you ("put the phone down"),
+  // leaves a long quiet, then offers the intention in his recorded voice, leaves a few more quiet seconds, and the first step begins.
+  // Without his voice the intention simply sits on screen while you settle.
+  // Every guided sit and breathwork session gets it, except the seven chakras, whose first step already sets an intention.
+  const q=withGuidance&&(bw||P())?quoteFor(new Date()):null,intention=q?q.intention:"",introId=q?`daily-${QUOTES.indexOf(q)}`:"",
     spoken=introId&&prefs.voice&&CLIPS&&CLIPS.clips[introId];
+  intro=spoken?{id:introId,text:intention,state:"wait",t:0}:null;
   if(spoken)loadClips([introId]);
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
-  showOpeningIntention(spoken?intention:"");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention;
+  showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention||!!spoken;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(spoken)speak([introId]);
-  else if(withGuidance&&prefs.voice)queueSettle();
+  if(withGuidance&&prefs.voice)queueSettle();
 }
+let intro=null; // the spoken intention: wait (settling) → speak → after (a few quiet seconds) → first step
+const INTRO_AT=20,INTRO_AFTER=6; // seconds into settling when the guru offers it, and the quiet after it
+const settleLen=()=>intro?Math.max(SETTLE,INTRO_AT):SETTLE;
 function queueSettle(){
   const gen=voiceGen;
   setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak(["common-settle"])},600);
@@ -506,12 +512,13 @@ function queueSettle(){
 function run(){running=true;last=performance.now();clearInterval(timer);timer=setInterval(()=>{tick();drawClock()},100)}
 function tick(){
   const now=performance.now(),dt=Math.min((now-last)/1000,1);last=now;
-  if(openingIntention){
-    if(speaking||heldLines.length)return;
-    openingIntention="";$("sitStep").textContent="Settling";queueSettle();return;
-  }
+  if(intro&&intro.state==="speak"){if(speaking||voiceQ.length||heldLines.length)return;intro.state="after";openingIntention=""}
+  if(intro&&intro.state==="after"){intro.t+=dt;if(intro.t<INTRO_AFTER)return;intro=null;bell(1);enterSeg(0);return}
   segElapsed+=dt;
-  if(segI===-1){if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}
+  if(segI===-1){
+    if(intro){if(segElapsed>=settleLen()&&!speaking&&!voiceQ.length){intro.state="speak";openingIntention=intro.text;
+      $("sitStep").textContent="Intention";$("sitIntention").hidden=false;speak([intro.id])}return}
+    if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}
   const seg=segs[segI];
   if(segElapsed>=seg.dur){if(seg.waitVoice&&(speaking||voiceQ.length)&&segElapsed<seg.dur+20)return; // let the guru finish
     if(segI<segs.length-1){enterSeg(segI+1)}else{finish()}return}
@@ -547,7 +554,7 @@ $("begin").onclick=begin;
 $("sitPause").onclick=()=>{if(running){pause();$("resume").focus()}};
 $("resume").onclick=()=>{wakeAudio();if(prefs.music)musicStart(ac());$("paused").hidden=true;$("sitLive").hidden=false;run();keepAwake();
   const held=heldLines;heldLines=[];if(held.length)speak(held)};
-$("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];showOpeningIntention("");inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
+$("end").onclick=()=>{stop();stopVoice();musicStop(2);heldLines=[];intro=null;showOpeningIntention("");inSession=false;drawClock();$("sit").hidden=true;bwEnd()};
 $("tVoice").onclick=()=>{prefs.voice=!prefs.voice;savePrefs();syncToggles()};
 $("tMusic").onclick=()=>{prefs.music=!prefs.music;savePrefs();syncToggles()};
 $("tTones").onclick=()=>{prefs.tones=!prefs.tones;savePrefs();syncToggles()};
@@ -963,4 +970,4 @@ const splashAt=performance.now();
 function hideSplash(){const el=$("splash"),wait=Math.max(0,900-(performance.now()-splashAt));
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.hidden=true,500)},wait)}
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("install").classList.add("show");
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if(!isApp&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
