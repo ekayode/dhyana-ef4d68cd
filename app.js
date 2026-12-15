@@ -505,9 +505,18 @@ function begin(){
 let intro=null; // the spoken intention: wait (settling) → speak → after (a few quiet seconds) → first step
 const INTRO_AT=20,INTRO_AFTER=6; // seconds into settling when the guru offers it, and the quiet after it
 const settleLen=()=>intro?Math.max(SETTLE,INTRO_AT):SETTLE;
+// The opening line changes from sit to sit: any common "settle", "settle_2", "settle_3"... line, never the same one twice in a row.
+// Once recordings exist, only recorded lines are used, so the guru's own voice never switches to the phone's.
+function pickSettle(){
+  const all=Object.keys(DATA.common).filter(k=>/^settle(_\d+)?$/.test(k)).map(k=>"common-"+k),
+    recorded=CLIPS?all.filter(id=>CLIPS.clips[id]):all,pool=recorded.length?recorded:all;
+  let lastId="";try{lastId=localStorage.getItem("sp-lastSettle")||""}catch(e){}
+  const fresh=pool.length>1?pool.filter(id=>id!==lastId):pool,id=fresh[Math.floor(Math.random()*fresh.length)]||"common-settle";
+  try{localStorage.setItem("sp-lastSettle",id)}catch(e){}
+  return id}
 function queueSettle(){
-  const gen=voiceGen;
-  setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak(["common-settle"])},600);
+  const gen=voiceGen,id=pickSettle();
+  setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak([id])},600);
 }
 function run(){running=true;last=performance.now();clearInterval(timer);timer=setInterval(()=>{tick();drawClock()},100)}
 function tick(){
