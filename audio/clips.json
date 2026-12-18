@@ -762,6 +762,151 @@
    "hash": "78a243870e96",
    "dur": 4.44
   },
+  "signature-arrive": {
+   "file": "signature-arrive.mp3",
+   "hash": "f3536ed1e8e3",
+   "dur": 12.51
+  },
+  "signature-arrive__2": {
+   "file": "signature-arrive__2.mp3",
+   "hash": "b82ad7738ee4",
+   "dur": 12.83
+  },
+  "signature-arrive__3": {
+   "file": "signature-arrive__3.mp3",
+   "hash": "d3ad06784663",
+   "dur": 10.45
+  },
+  "signature-wu_intro": {
+   "file": "signature-wu_intro.mp3",
+   "hash": "dc2aeb9054d1",
+   "dur": 13.01
+  },
+  "signature-wu_intro__2": {
+   "file": "signature-wu_intro__2.mp3",
+   "hash": "71ba76fc60a1",
+   "dur": 9.8
+  },
+  "signature-wu_after": {
+   "file": "signature-wu_after.mp3",
+   "hash": "5a3d889a1b29",
+   "dur": 5.33
+  },
+  "signature-root": {
+   "file": "signature-root.mp3",
+   "hash": "531f485c7f3e",
+   "dur": 14.76
+  },
+  "signature-root_2": {
+   "file": "signature-root_2.mp3",
+   "hash": "e840531f658c",
+   "dur": 7.39
+  },
+  "signature-sacral": {
+   "file": "signature-sacral.mp3",
+   "hash": "9e113ffe1a7a",
+   "dur": 15.73
+  },
+  "signature-sacral_2": {
+   "file": "signature-sacral_2.mp3",
+   "hash": "cb0cda85680c",
+   "dur": 6.92
+  },
+  "signature-solar": {
+   "file": "signature-solar.mp3",
+   "hash": "d16939ea13f1",
+   "dur": 15.49
+  },
+  "signature-solar_2": {
+   "file": "signature-solar_2.mp3",
+   "hash": "9ef03521fe33",
+   "dur": 6.03
+  },
+  "signature-heart": {
+   "file": "signature-heart.mp3",
+   "hash": "2759aa70c40c",
+   "dur": 19.15
+  },
+  "signature-heart_2": {
+   "file": "signature-heart_2.mp3",
+   "hash": "3f5e0866687b",
+   "dur": 6.43
+  },
+  "signature-throat": {
+   "file": "signature-throat.mp3",
+   "hash": "0a0aca23c424",
+   "dur": 17.16
+  },
+  "signature-throat_2": {
+   "file": "signature-throat_2.mp3",
+   "hash": "f92a890d8428",
+   "dur": 6.92
+  },
+  "signature-brow": {
+   "file": "signature-brow.mp3",
+   "hash": "5c9ec81266e8",
+   "dur": 17.48
+  },
+  "signature-brow_2": {
+   "file": "signature-brow_2.mp3",
+   "hash": "ec40fb8547e2",
+   "dur": 6.43
+  },
+  "signature-crown": {
+   "file": "signature-crown.mp3",
+   "hash": "bca9da0b50b0",
+   "dur": 14.68
+  },
+  "signature-crown_2": {
+   "file": "signature-crown_2.mp3",
+   "hash": "82d979f794c0",
+   "dur": 6.69
+  },
+  "signature-all_1": {
+   "file": "signature-all_1.mp3",
+   "hash": "8f028eabd303",
+   "dur": 20.77
+  },
+  "signature-all_1__2": {
+   "file": "signature-all_1__2.mp3",
+   "hash": "b0f6b64ab1cc",
+   "dur": 12.75
+  },
+  "signature-all_2": {
+   "file": "signature-all_2.mp3",
+   "hash": "472da8ef8505",
+   "dur": 7.39
+  },
+  "signature-all_2__2": {
+   "file": "signature-all_2__2.mp3",
+   "hash": "5cf7775f4796",
+   "dur": 5.88
+  },
+  "signature-close": {
+   "file": "signature-close.mp3",
+   "hash": "ec6f261b4064",
+   "dur": 13.48
+  },
+  "signature-close__2": {
+   "file": "signature-close__2.mp3",
+   "hash": "1f96439dfff2",
+   "dur": 10.19
+  },
+  "signature-complete": {
+   "file": "signature-complete.mp3",
+   "hash": "fcc4f7bc8ad7",
+   "dur": 5.25
+  },
+  "signature-complete__2": {
+   "file": "signature-complete__2.mp3",
+   "hash": "fb971a461b92",
+   "dur": 3.55
+  },
+  "signature-complete__3": {
+   "file": "signature-complete__3.mp3",
+   "hash": "2fac25db82bb",
+   "dur": 5.07
+  },
   "nidra-settle_1": {
    "file": "nidra-settle_1.mp3",
    "hash": "bb50a3858de8",

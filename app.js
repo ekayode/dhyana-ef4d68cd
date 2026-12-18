@@ -205,7 +205,7 @@ const BADGES=[
   ["h100","Practice","100h","A hundred hours","Sit for 100 hours in total",j=>Math.floor(j.mins/60),100],
   ["goal4","Practice","✓","Goal keeper","Meet your weekly goal 4 weeks in a row",j=>j.goalRun,4],
   ["try3","Explore","3","Explorer","Try 3 different practices",j=>j.tried,3],
-  ["tryall","Explore","7","Every practice","Try all 7 practices",j=>j.tried,7],
+  ["tryall","Explore","7","Every practice","Try 7 different practices",j=>j.tried,7],
   ["pools","Explore","◎","Every pool","Sit in all 7 chakra pools",j=>j.pools,7],
   ["cycle","Explore","↻","Cycle complete","Finish a full cycle of any practice",j=>j.cycle?1:0,1],
   ["early","Explore","☀","Early riser","Finish a sit before 7 am",j=>j.early?1:0,1],
@@ -289,12 +289,14 @@ const PICON={
   vipassana:'<circle cx="16" cy="9" r="2.4"/><path d="M16 12.5v7M12 15l4-1.5 4 1.5M13.5 25l2.5-5.5 2.5 5.5"/><ellipse cx="16" cy="16" rx="10.5" ry="13" stroke-dasharray="2.2 2.6" opacity=".8"/>',
   sohum:'<path fill="rgba(255,255,255,.4)" stroke="none" d="M3.5 16c2.1-5.3 4.2-5.3 6.3 0s4.2 5.3 6.2 0 4.2-5.3 6.3 0 4.1 5.3 6.2 0v6.5h-25z"/><path d="M3.5 16c2.1-5.3 4.2-5.3 6.3 0s4.2 5.3 6.2 0 4.2-5.3 6.3 0 4.1 5.3 6.2 0"/><path d="M3.5 22.5h25M3.5 9.5h25" opacity=".35"/>',
   trataka:'<circle fill="rgba(255,255,255,.4)" stroke="none" cx="16" cy="10" r="7.5"/><path d="M16 3.5c2.6 3.1 3.6 5.2 3.6 7.1a3.6 3.6 0 0 1-7.2 0c0-1.9 1-4 3.6-7.1z"/><path d="M16 11.5v3.5"/><rect x="11.5" y="15" width="9" height="13" rx="1.5"/>',
+  signature:'<circle fill="rgba(255,255,255,.4)" stroke="none" cx="16" cy="8.5" r="4.5"/><circle cx="16" cy="8.5" r="2.6"/><path d="M16 2.2v1.6M9.7 8.5h1.6M20.7 8.5h1.6M11.5 4l1.1 1.1M20.5 4l-1.1 1.1" opacity=".7"/><path d="M11 18.5l5-3.5 5 3.5"/><path d="M10 23.5l6-4 6 4" opacity=".8"/><path d="M9 28.5l7-4.5 7 4.5" opacity=".6"/>',
   breath:'<circle fill="rgba(255,255,255,.4)" stroke="none" cx="16" cy="16" r="12.5"/><path d="M4 11.5h14a3.5 3.5 0 1 0-3.5-3.5M4 16.5h20a3.5 3.5 0 1 1-3.5 3.5M4 21.5h9"/>'
 };
 // Icons draw in the tile's colour (currentColor), so they suit light and dark themes.
 const picon=id=>PICON[id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${PICON[id].replace(/fill="rgba\(255,255,255,(\.\d+)\)"/g,(_,a)=>`fill="currentColor" fill-opacity="${(a*.55).toFixed(2)}"`).replace(/fill="#fff"/g,'fill="currentColor"')}</svg>`:"";
 function renderPractices(){
-  const all=[{id:"chakras",name:"Seven chakras",sub:"A pool for each weekday",c:"#c2413a",category:"Energy"},...ORDER.map(id=>PR[id]),{id:"breath",name:"Breathwork",c:BREATH_C,category:"Breath"}];
+  const sig=ORDER.filter(id=>id==="signature").map(id=>PR[id]); // the signature sit leads
+  const all=[...sig,{id:"chakras",name:"Seven chakras",sub:"A pool for each weekday",c:"#c2413a",category:"Energy"},...ORDER.filter(id=>id!=="signature").map(id=>PR[id]),{id:"breath",name:"Breathwork",c:BREATH_C,category:"Breath"}];
   const cats=["All",...new Set(all.map(p=>p.category).filter(Boolean))];
   $("cats").innerHTML=cats.map(c=>`<button data-cat="${c}" aria-pressed="${c===catSel}">${c}</button>`).join("");
   $("practices").innerHTML=all.filter(p=>catSel==="All"||p.category===catSel).map(p=>`<button class="prac" style="--c:${p.c}" data-id="${p.id}" aria-pressed="${prefs.practice===p.id}"><i aria-hidden="true">${picon(p.id)}</i><span>${esc(p.name)}</span><small>${esc(p.category||"")}</small></button>`).join("");
@@ -520,7 +522,7 @@ function keepAwake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen"
 function phaseIdx(seg,t){const len=seg.pattern.reduce((a,p)=>a+p[1],0);let x=t%len,k=0,cyc=Math.floor(t/len);
   for(;k<seg.pattern.length;k++){if(x<seg.pattern[k][1])break;x-=seg.pattern[k][1]}return cyc*100+k}
 function enterSeg(i){segI=i;segElapsed=0;lastPhase=-1;tickAcc=0;rot={in:0,out:0};$("sitIntention").hidden=true;
-  const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;
+  const s=segs[i];s.fired=0;s.paceFrom=s.paceNow?0:null;if(s.c)document.documentElement.style.setProperty("--chakra",s.c);
   if(s.bell)bell(1);$("sitStep").textContent=bw||segs.length<2?s.name:`Step ${i+1} of ${segs.length}`}
 function showOpeningIntention(text){
   openingIntention=text;
@@ -637,11 +639,11 @@ const EASY_FEEL=[["any","Surprise me","","Picked for"],
 const EASY_SLOTS=[[5,"night","the small hours"],[11,"morning","this morning"],[15,"midday","the middle of the day"],[19,"afternoon","this afternoon"],[22,"evening","this evening"],[24,"night","tonight"]];
 const EASY={
   any:{morning:["kriya","trataka","chakras","sohum","bw:focus","bw:energy"],midday:["kriya","sohum","metta","bw:focus","bw:balance"],
-    afternoon:["vipassana","metta","sohum","bw:balance","bw:calm"],evening:["nidra","vipassana","metta","bw:calm"],night:["nidra","bw:sleep"]},
+    afternoon:["signature","vipassana","metta","sohum","bw:balance","bw:calm"],evening:["signature","nidra","vipassana","metta","bw:calm"],night:["nidra","bw:sleep"]},
   calm:{morning:["sohum","kriya","bw:calm"],midday:["sohum","vipassana","bw:calm"],afternoon:["sohum","vipassana","metta","bw:calm"],evening:["nidra","vipassana","bw:calm"],night:["nidra","bw:sleep"]},
-  energy:{morning:["trataka","chakras","bw:energy"],midday:["trataka","chakras","bw:energy"],afternoon:["chakras","bw:energy","bw:balance"],evening:["nidra","bw:calm"],night:["nidra","bw:sleep"]},
+  energy:{morning:["trataka","chakras","signature","bw:energy"],midday:["trataka","chakras","bw:energy"],afternoon:["chakras","signature","bw:energy","bw:balance"],evening:["nidra","bw:calm"],night:["nidra","bw:sleep"]},
   focus:{morning:["trataka","kriya","bw:focus"],midday:["kriya","trataka","sohum","bw:focus"],afternoon:["kriya","sohum","bw:focus"],evening:["kriya","vipassana","bw:focus"],night:["vipassana","bw:sleep"]},
-  heart:{morning:["metta","bw:balance"],midday:["metta","bw:calm"],afternoon:["metta","nidra","bw:calm"],evening:["metta","nidra","bw:calm"],night:["nidra","metta","bw:sleep"]},
+  heart:{morning:["metta","bw:balance"],midday:["metta","bw:calm"],afternoon:["metta","signature","bw:calm"],evening:["metta","signature","nidra","bw:calm"],night:["nidra","metta","bw:sleep"]},
   sleep:{morning:["nidra","bw:sleep"],midday:["nidra","bw:sleep"],afternoon:["nidra","bw:sleep"],evening:["nidra","vipassana","bw:sleep"],night:["nidra","vipassana","bw:sleep"]}};
 let easyFeel="any",easyPick=null;
 // The length a practice will really run for: the target if its steps can stretch or shrink to it, else its own length.
@@ -661,7 +663,7 @@ function easyChoose(){const [,slot,when]=easySlot(),list=[];
   const x=pool[Math.floor(Math.random()*pool.length)],why=`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`;
   if(x.bw){const ex=BW.find(b=>b.id===x.bw);return {...x,key:key(x),name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
     icon:BWICON[ex.id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${BWICON[ex.id]}</svg>`:picon("breath")}}
-  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,x.id==="nidra"||x.id==="vipassana"?15:10),c:pColor(x.id),why,icon:picon(x.id)}}
+  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,x.id==="nidra"||x.id==="vipassana"||x.id==="signature"?15:10),c:pColor(x.id),why,icon:picon(x.id)}}
 function renderEasy(reroll){if(!DAYS.length)return;
   $("easyFeel").innerHTML=EASY_FEEL.map(([id,t,ic])=>`<button data-feel="${id}" aria-pressed="${id===easyFeel}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
   if(reroll||!easyPick)easyPick=easyChoose();const x=easyPick;$("easy").hidden=!x;if(!x)return;
