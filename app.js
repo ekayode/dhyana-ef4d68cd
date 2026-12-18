@@ -53,8 +53,9 @@ const LEDE={
 // shrink: the step may get shorter for a short session, but never takes extra time.
 // Only flexible steps change length; their check-ins and cues spread out in proportion, and the spoken guidance stays as it is.
 const TIMES=[5,10,15,20,30,45,60,90,120]; // minutes offered besides each practice's default
-function speechSecs(keys){return keys.reduce((a,k)=>{const id=k==="in"||k==="out"?null:clipId(k),m=CLIPS&&id&&CLIPS.clips[id],pace=id&&paceOf(id);
-  return a+(m&&m.dur||8)*(pace&&pace.slower||1)+(pace&&pace.gap!=null?pace.gap:GAP)},0)}
+function speechSecs(keys){return keys.reduce((a,k)=>{const id=k==="in"||k==="out"?null:baseClipId(k),pace=id&&paceOf(id),
+    durs=id&&CLIPS?variants(id).map(v=>CLIPS.clips[v]&&CLIPS.clips[v].dur).filter(Boolean):[];
+  return a+(durs.length?Math.max(...durs):8)*(pace&&pace.slower||1)+(pace&&pace.gap!=null?pace.gap:GAP)},0)}
 // The shortest a flexible step can be: room for all its spoken cues plus a little quiet (minQuiet; otherwise 20s, and at least 45s overall), and never shorter than its guided breathing.
 function minDur(s){if(!s.dur)return 0;
   let m=s.minQuiet!=null?speechSecs((s.lines||[]).flatMap(l=>l.slice(1)))+s.minQuiet:Math.max(45,speechSecs((s.lines||[]).flatMap(l=>l.slice(1)))+20);
@@ -341,6 +342,7 @@ function render(){
   $("lede").textContent=guided()?lede.guided:lede.silent;$("begin").textContent="Begin →";
   $("flowMeta").textContent=`${segs.length} step${segs.length>1?"s":""} · ${minLabel(total())}`;
   $("steps").innerHTML=segs.map((s,k)=>`<li><span class="n">${k+1}</span><span class="t">${esc(s.name)}</span><span class="m">${fmtDur(s.dur)}</span>${s.q?`<span class="d">${s.pre}</span><span class="q">“${s.read}”</span><span class="hear">Hold it lightly as your intention for the sit.</span>`:`<span class="d">${s.read}</span>`}</li>`).join("");
+  renderEasy();
 }
 
 /* ---------- countdown ---------- */
@@ -390,20 +392,59 @@ const buffers={}, voiceQ=[];
 let speaking=false, gapTimer=null, curSrc=null, rot={in:0,out:0};
 function clipId(key,d=DAYS[cur]){
   if(bw)return key==="intro"?`bw-${bw.id}-intro`:bwCueId(key,rot); // breathwork reuses the cues already recorded
+  if(key==="in"||key==="out")return "common-"+cueKey(key);
+  return vary(baseClipId(key,d))}
+function baseClipId(key,d=DAYS[cur]){
   const p=P();
   if(p){const day=pday!=null&&p.days[pday].say;
     if(day&&day[key]!=null)return `${p.id}-d${pday+1}-${key}`;return p.say[key]!=null?`${p.id}-${key}`:"common-"+key}
-  if(key==="in"||key==="out"){const k=`${key}_${"abc"[rot[key]++%3]}`;return "common-"+k}
   return d.say[key]!=null?`${d.short.toLowerCase()}-${key}`:"common-"+key}
+/* ---------- variety: the guru doesn't say the same thing every sit ---------- */
+// Any line "x" can have variants "x__2", "x__3"... in the same file. Each sit picks one, preferring recorded ones (so his own voice
+// never switches to the phone's) and avoiding the ones used in the last few sits, even several times a day.
+let varPick={},said={};try{said=JSON.parse(localStorage.getItem("sp-said")||"{}")}catch(e){}
+const rec=id=>!CLIPS||!!CLIPS.clips[id];
+function variants(id){const out=[id];for(let n=2;clipText(id+"__"+n)!=null;n++)out.push(id+"__"+n);return out.filter(v=>clipText(v)!=null)}
+function vary(id){if(varPick[id])return varPick[id];const all=variants(id);if(all.length<2)return varPick[id]=id;
+  const r=all.filter(rec),pool=r.length?r:all,recent=said[id]||[],fresh=pool.filter(v=>!recent.includes(v)),from=fresh.length?fresh:pool;
+  const pick=from[Math.floor(Math.random()*from.length)];
+  said[id]=[pick,...recent.filter(v=>v!==pick)].slice(0,Math.max(1,Math.floor(pool.length/2)));
+  try{localStorage.setItem("sp-said",JSON.stringify(said))}catch(e){}return varPick[id]=pick}
+// An optional line (time of day, posture, goodbye): only if it has a recording, unless nothing is recorded at all.
+const extra=id=>{const v=vary(id);return clipText(v)!=null&&rec(v)?v:null};
+const chance=p=>Math.random()<p;
+// Breath cues: the plain ones in turn (in_a, in_b, in_c), and now and then one where the guru breathes audibly (in_d, in_e...).
+function cueKey(dir){const n=rot[dir]++,plain=`${dir}_${"abc"[n%3]}`;
+  const loud=Object.keys(DATA.common).filter(k=>new RegExp(`^${dir}_[d-z]$`).test(k)&&rec("common-"+k));
+  const was=rot["loud_"+dir];
+  if(n<1||!loud.length||!chance(.2)||was!=null&&n-was<3)return plain;rot["loud_"+dir]=n;return loud[Math.floor(Math.random()*loud.length)]}
+const TOD=h=>h<4?"night":h<11?"morning":h<14?"midday":h<18?"afternoon":h<22?"evening":"night";
+// What the guru adds around the opening line, decided afresh each sit:
+// - back again today: often says so; otherwise sometimes mentions the time of day, before or after settling you
+// - posture: at the start, a few minutes in, both, or not at all (practices that teach their own posture get only the later nudge)
+function openingPlan(){const ids=[],settle=pickSettle(),satToday=(histLoad()[dateKey()]||[]).length>0,tod="common-tod_"+TOD(new Date().getHours());
+  const again=satToday&&chance(.55)?extra("common-again"):null,time=!again&&chance(satToday?.25:.4)?extra(tod):null;
+  if(again)ids.push(again,settle);else if(time&&chance(.5))ids.push(time,settle);else ids.push(settle,...(time?[time]:[]));
+  const p=P(),kind=p?p.posture:"taught",r=Math.random(),lying=kind==="lying";
+  const start=!kind&&r<.4,later=kind?r<.55:r>=.4&&r<.8||(start&&chance(.3));
+  if(start){const x=extra("common-posture");if(x)ids.push(x)}
+  if(later)placeLater(lying?"posture_lying":"posture_soft");
+  return ids}
+// A short posture nudge in the first long quiet step, a fifth to two-fifths of the way in, clear of other lines and guided breathing.
+function placeLater(key){const id=extra("common-"+key);if(!id)return;loadClips([id]);
+  const s=segs.filter(x=>x.dur>=150&&!x.waitVoice).sort((a,b)=>b.dur-a.dur)[0];if(!s)return;
+  for(let i=0;i<8;i++){const t=Math.round(s.dur*(.2+Math.random()*.2));
+    if(t>(s.guideUntil||0)+10&&t<s.dur-30&&s.lines.every(l=>Math.abs(l[0]-t)>30)){s.lines.push([t,key]);s.lines.sort((a,b)=>a[0]-b[0]);return}}}
 function clipText(id){const [pfx,...rest]=id.split("-"),key=rest.join("-");
   if(pfx==="common")return DATA.common[key];
   if(pfx==="bw"){const x=BW.find(b=>b.id===key.replace(/-intro$/,""));return x&&x.intro}
   const p=PR[pfx];if(p){const m=key.match(/^d(\d+)-(.+)$/);return m?p.days[m[1]-1].say[m[2]]:p.say[key]}
   const d=DAYS.find(x=>x.short.toLowerCase()===pfx);return d&&d.say[key]}
-function sessionClipIds(){const common=Object.keys(DATA.common).map(k=>"common-"+k),p=P();
+function sessionClipIds(){const common=Object.keys(DATA.common).filter(k=>!/__\d+$|^(settle|tod_|again|bye_|posture)|^(in|out)_[d-z]$/.test(k)).map(k=>vary("common-"+k)),p=P();
   if(bw)return [...common,`bw-${bw.id}-intro`,"tue-in_left","tue-out_right","tue-in_right","tue-out_left","wed-pump"];
-  if(!p){const d=DAYS[cur];return [...common,...Object.keys(d.say).map(k=>`${d.short.toLowerCase()}-${k}`)]}
-  return [...common,...Object.keys(p.say).map(k=>`${p.id}-${k}`),...(pday!=null?Object.keys(p.days[pday].say||{}).map(k=>`${p.id}-d${pday+1}-${k}`):[])]}
+  const own=o=>Object.keys(o||{}).filter(k=>!/__\d+$/.test(k));
+  if(!p){const d=DAYS[cur];return [...common,...own(d.say).map(k=>vary(`${d.short.toLowerCase()}-${k}`))]}
+  return [...common,...own(p.say).map(k=>vary(`${p.id}-${k}`)),...(pday!=null?own(p.days[pday].say).map(k=>vary(`${p.id}-d${pday+1}-${k}`)):[])]}
 function loadClips(ids){if(!CLIPS)return;const c=ac();if(!c)return;
   ids.forEach(id=>{const meta=CLIPS.clips[id];if(!meta||buffers[id])return;buffers[id]="loading";const pace=paceOf(id);
     fetch("audio/"+meta.file).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>c.decodeAudioData(b))
@@ -453,7 +494,7 @@ function playClip(id,doneFn,waited){
   const text=id==="daily-intention"?openingIntention:clipText(id);
   if(!canSpeak||!text){doneFn();return}
   try{const gen=voiceGen;let fired=false;const fin=()=>{if(!fired&&gen===voiceGen){fired=true;doneFn()}};
-    const u=new SpeechSynthesisUtterance(text.replace(/\.\.\./g,","));if(deviceVoice)u.voice=deviceVoice;u.rate=.8;u.pitch=.95;u.onend=fin;u.onerror=fin;
+    const u=new SpeechSynthesisUtterance(text.replace(/\[[^\]]*\]/g,"").replace(/\.\.\./g,","));if(deviceVoice)u.voice=deviceVoice;u.rate=.8;u.pitch=.95;u.onend=fin;u.onerror=fin;
     speechSynthesis.speak(u);setTimeout(fin,text.length*85+2500)} // onend can fail to fire on iOS
   catch(e){doneFn()}
 }
@@ -486,6 +527,7 @@ function showOpeningIntention(text){
   $("sitStep").textContent=text?"Intention":"Settling";
 }
 function begin(){
+  varPick={};rot={in:0,out:0};
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
@@ -494,13 +536,14 @@ function begin(){
   // Without his voice the intention simply sits on screen while you settle.
   // Every guided sit and breathwork session gets it, except the seven chakras, whose first step already sets an intention.
   const q=withGuidance&&(bw||P())?quoteFor(new Date()):null,intention=q?q.intention:"",introId=q?`daily-${QUOTES.indexOf(q)}`:"",
-    spoken=introId&&prefs.voice&&CLIPS&&CLIPS.clips[introId];
+    // A later sit the same day: the intention is often left on screen rather than spoken again.
+    spoken=introId&&prefs.voice&&CLIPS&&CLIPS.clips[introId]&&!((histLoad()[dateKey()]||[]).length&&chance(.6));
   intro=spoken?{id:introId,text:intention,state:"wait",t:0}:null;
   if(spoken)loadClips([introId]);
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
   showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention||!!spoken;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(withGuidance&&prefs.voice)queueSettle();
+  if(withGuidance&&prefs.voice)queueSettle(bw?[pickSettle()]:openingPlan());
 }
 let intro=null; // the spoken intention: wait (settling) → speak → after (a few quiet seconds) → first step
 const INTRO_AT=20,INTRO_AFTER=6; // seconds into settling when the guru offers it, and the quiet after it
@@ -514,9 +557,9 @@ function pickSettle(){
   const fresh=pool.length>1?pool.filter(id=>id!==lastId):pool,id=fresh[Math.floor(Math.random()*fresh.length)]||"common-settle";
   try{localStorage.setItem("sp-lastSettle",id)}catch(e){}
   return id}
-function queueSettle(){
-  const gen=voiceGen,id=pickSettle();
-  setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak([id])},600);
+function queueSettle(ids){
+  const gen=voiceGen;loadClips(ids);
+  setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak(ids)},600);
 }
 function run(){running=true;last=performance.now();clearInterval(timer);timer=setInterval(()=>{tick();drawClock()},100)}
 function tick(){
@@ -527,7 +570,7 @@ function tick(){
   if(segI===-1){
     if(intro){if(segElapsed>=settleLen()&&!speaking&&!voiceQ.length){intro.state="speak";openingIntention=intro.text;
       $("sitStep").textContent="Intention";$("sitIntention").hidden=false;speak([intro.id])}return}
-    if(segElapsed>=SETTLE){bell(1);enterSeg(0)}return}
+    if(segElapsed>=SETTLE&&(!speaking&&!voiceQ.length||segElapsed>SETTLE+45)){bell(1);enterSeg(0)}return}
   const seg=segs[segI];
   if(segElapsed>=seg.dur){if(seg.waitVoice&&(speaking||voiceQ.length)&&segElapsed<seg.dur+20)return; // let the guru finish
     if(segI<segs.length-1){enterSeg(segI+1)}else{finish()}return}
@@ -545,7 +588,8 @@ function tick(){
     }
   }
 }
-function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided())setTimeout(()=>playClip(clipId("complete")),4200);
+function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided()&&prefs.voice){const last=[clipId("complete")],bye=chance(.35)&&extra("common-bye_"+TOD(new Date().getHours()));
+    if(bye)last.push(bye);setTimeout(()=>speak(last),4200)}
   const k0=karmaOf().total,b0=new Set(earned());
   histAdd(bw?"breath":prefs.practice,bw?bwMins:Math.round(total()/30)/2,bw&&bw.id,!bw&&prefs.practice==="chakras"&&DAYS[cur]?DAYS[cur].dow:null);
   const p=bw?null:P();if(p){logSit(p);render()}done=true;drawClock();showCount();
@@ -578,6 +622,61 @@ $("restart").onclick=()=>{const p=P();if(!p||!confirm(`Start ${p.name} over from
   const s=progLoad(p);s.log={};progSave(p,s);render()};
 $("timeSel").onchange=e=>{prefs.time[prefs.practice]=+e.target.value;savePrefs();render()};
 $("karmaBtn").onclick=()=>{go("calendar");$("karma").scrollIntoView({block:"start"})};
+/* ---------- easy start: the app picks a short sit from the hour and how you feel ---------- */
+// Each feeling lists, for each part of the day, the practices that suit it and the breathwork tag to draw from.
+// "bw:<tag>" means any Beginner breathing exercise with that tag (Intermediate too for "energy", which has one Beginner). Picks are random, never the same twice in a row.
+// Each feeling: [id, chip label, icon, why it was picked]
+const EASY_FEEL=[["any","Surprise me","","Picked for"],
+  ["calm","Stressed",'<path d="M3 9c3-3 6-3 9 0s6 3 9 0M3 15c3-3 6-3 9 0s6 3 9 0"/>',"To ease stress,"],
+  ["energy","Tired",'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',"To lift you up,"],
+  ["focus","Scattered",'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>',"To gather your mind,"],
+  ["heart","Low",'<path d="M12 20s-7-4.200-7-9.200a3.500 3.500 0 0 1 7-1.600 3.500 3.500 0 0 1 7 1.600c0 5-7 9.200-7 9.200z"/>',"For a heavy heart,"],
+  ["sleep","Can't sleep",'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',"To help you sleep,"]];
+const EASY_SLOTS=[[5,"night","the small hours"],[11,"morning","this morning"],[15,"midday","the middle of the day"],[19,"afternoon","this afternoon"],[22,"evening","this evening"],[24,"night","tonight"]];
+const EASY={
+  any:{morning:["kriya","trataka","chakras","sohum","bw:focus","bw:energy"],midday:["kriya","sohum","metta","bw:focus","bw:balance"],
+    afternoon:["vipassana","metta","sohum","bw:balance","bw:calm"],evening:["nidra","vipassana","metta","bw:calm"],night:["nidra","bw:sleep"]},
+  calm:{morning:["sohum","kriya","bw:calm"],midday:["sohum","vipassana","bw:calm"],afternoon:["sohum","vipassana","metta","bw:calm"],evening:["nidra","vipassana","bw:calm"],night:["nidra","bw:sleep"]},
+  energy:{morning:["trataka","chakras","bw:energy"],midday:["trataka","chakras","bw:energy"],afternoon:["chakras","bw:energy","bw:balance"],evening:["nidra","bw:calm"],night:["nidra","bw:sleep"]},
+  focus:{morning:["trataka","kriya","bw:focus"],midday:["kriya","trataka","sohum","bw:focus"],afternoon:["kriya","sohum","bw:focus"],evening:["kriya","vipassana","bw:focus"],night:["vipassana","bw:sleep"]},
+  heart:{morning:["metta","bw:balance"],midday:["metta","bw:calm"],afternoon:["metta","nidra","bw:calm"],evening:["metta","nidra","bw:calm"],night:["nidra","metta","bw:sleep"]},
+  sleep:{morning:["nidra","bw:sleep"],midday:["nidra","bw:sleep"],afternoon:["nidra","bw:sleep"],evening:["nidra","vipassana","bw:sleep"],night:["nidra","vipassana","bw:sleep"]}};
+let easyFeel="any",easyPick=null;
+// The length a practice will really run for: the target if its steps can stretch or shrink to it, else its own length.
+function easyLen(id,target){const p=PR[id],d=DAYS[todayIdx],silent=prefs.mode==="silent"&&(p?p.silent:true),
+  list=p?(silent?p.silent:p.guided):(silent?SILENT(d):SEGS(d));
+  const def=list.reduce((a,s)=>a+s.dur,0);return Math.abs(target*60-def)>=90&&fitDurs(list,target*60)?target:Math.round(def/60)}
+const easySlot=()=>{const h=new Date().getHours();return EASY_SLOTS.find(s=>h<s[0])};
+// A short sit: about 10 minutes, a little longer for Yoga Nidra and the body scan, 5 for breathing exercises.
+function easyChoose(){const [,slot,when]=easySlot(),list=[];
+  for(const c of EASY[easyFeel][slot]){
+    if(c.startsWith("bw:")){const t=c.slice(3);BW.filter(x=>x.tags.includes(t)&&(x.level==="Beginner"||t==="energy"&&x.level==="Intermediate")).forEach(x=>list.push({bw:x.id}))}
+    else if(c==="chakras"||PR[c])list.push({id:c})}
+  if(!list.length)return null;
+  // Practices and breathwork weigh the same, however many breathing exercises match.
+  const pr=list.filter(x=>x.id),bws=list.filter(x=>x.bw),key=x=>x.id||"bw-"+x.bw,last=localStorage.getItem("sp-easy-last");
+  const pool=(g=>g.filter(x=>key(x)!==last).length?g.filter(x=>key(x)!==last):g)(bws.length&&(!pr.length||Math.random()<1/(pr.length+1))?bws:pr);
+  const x=pool[Math.floor(Math.random()*pool.length)],why=`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`;
+  if(x.bw){const ex=BW.find(b=>b.id===x.bw);return {...x,key:key(x),name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
+    icon:BWICON[ex.id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${BWICON[ex.id]}</svg>`:picon("breath")}}
+  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,x.id==="nidra"||x.id==="vipassana"?15:10),c:pColor(x.id),why,icon:picon(x.id)}}
+function renderEasy(reroll){if(!DAYS.length)return;
+  $("easyFeel").innerHTML=EASY_FEEL.map(([id,t,ic])=>`<button data-feel="${id}" aria-pressed="${id===easyFeel}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
+  if(reroll||!easyPick)easyPick=easyChoose();const x=easyPick;$("easy").hidden=!x;if(!x)return;
+  $("easy").style.setProperty("--c",x.c);$("easyIc").innerHTML=x.icon;$("easyName").textContent=x.name;
+  $("easyWhy").textContent=`${x.mins} min · ${x.why}`;$("easyWhen").textContent=x.bw?"Breathwork":"Guided sit";
+  $("easyGo").setAttribute("aria-label",`Begin ${x.name}, ${x.mins} minutes`)}
+// Starts the pick straight away. A practice runs at the nearest length it offers to the pick's minutes;
+// the length you normally choose for that practice is left as it was.
+function easyStart(){const x=easyPick;if(!x)return;localStorage.setItem("sp-easy-last",x.key);easyPick=null;
+  if(x.bw){bwOpen=BW.find(b=>b.id===x.bw);bwMins=x.mins;bwStart();return}
+  const had=prefs.time[x.id];prefs.practice=x.id;savePrefs();if(x.id==="chakras")cur=todayIdx;
+  prefs.time[x.id]=0;render();const def=total()/60,opts=[...$("timeSel").options].map(o=>+o.value);
+  const near=opts.reduce((a,m)=>Math.abs((m||def)-x.mins)<Math.abs((a||def)-x.mins)?m:a,0);
+  prefs.time[x.id]=near;render();if(had==null)delete prefs.time[x.id];else prefs.time[x.id]=had;begin()}
+$("easyFeel").onclick=e=>{const b=e.target.closest("[data-feel]");if(!b)return;easyFeel=b.dataset.feel;renderEasy(true)};
+$("easyShuffle").onclick=()=>renderEasy(true);
+$("easyGo").onclick=easyStart;
 /* ---------- breathwork: one breathing exercise as the whole sit ---------- */
 const BW_C={Relaxing:"#3b7dd8",Balancing:"#12a08f",Energizing:"#ee7a1f",Deepening:"#7a5ae0"};
 const BW_GOALS=[["all","All",""],
@@ -596,7 +695,7 @@ function bwCueFor(pat,k,r){const p=pat[k],n=pat.length,dir=p[2]==="in"||p[2]==="
   if(p[1]<3&&!(run&&p[1]>=1.5))return null;
   if(run&&dir)return `common-${p[2]}_${prevSame?"c":"a"}`;
   return bwCueId(p[2],r)}
-function bwCueId(key,r){if(key==="in"||key==="out")return `common-${key}_${"abc"[r[key]++%3]}`;
+function bwCueId(key,r){if(key==="in"||key==="out")return "common-"+cueKey(key);
   return /_(left|right)$/.test(key)?"tue-"+key:key==="pump"?"wed-pump":"common-"+key}
 const bwTried=()=>new Set(Object.values(histLoad()).flat().map(e=>e[3]).filter(Boolean));
 // Inside a group any choice can match; across groups all must. Goal and search sit on the page; the rest are in the Filters sheet.

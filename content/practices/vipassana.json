@@ -30,6 +30,7 @@
  "guided": [
   {"key": "arrive", "name": "Arrive", "dur": 40, "lines": [[2, "arrive"]],
    "read": "Sit upright, still and comfortable. Eyes closed."},
+  {"key": "warmup", "name": "Slow breaths", "dur": 75, "pattern": [["in", 4, "in"], ["out", 6, "out"]], "guideUntil": 60, "paceUntil": 60, "lines": [[0, "wu_intro"], [61, "wu_after"]], "read": "A minute of slow breathing, in for four and out for six, before the breath goes natural."},
   {"key": "anapana", "name": "Breath at the nose", "dur": 300, "flex": true, "lines": [[1, "anapana_1"], [150, "anapana_2"]],
    "read": "Feel the natural breath where it touches the small area below the nose. Just know it coming in and going out."},
   {"key": "scan", "name": "The scan", "dur": 600, "flex": true, "bell": true,
@@ -59,6 +60,14 @@
   "scan_5": "Now from the toes... back up to the head... part by part. Every sensation is changing... arising... passing away. Watch it change. Don't hold on... don't push away.",
   "equal": "Now rest with the whole body at once. Whatever arises... pleasant... unpleasant... it will pass. Everything does. Even this sentence.",
   "close": "Before we finish... share what you have cultivated. May all beings be happy... May all beings be peaceful... May all beings be free.",
-  "complete": "Well done. Everything changes... so does this mood. Go gently."
+  "complete": "Well done. Everything changes... so does this mood. Go gently.",
+  "arrive__2": "The body scan... Sit upright and still. Eyes closed. We're going to visit the whole body... like a curious, patient guest.",
+  "arrive__3": "Let's do the body scan... Be still... be comfortable. Whatever you find in the body today... it's just information.",
+  "wu_intro": "First... a few slow, deliberate breaths to arrive. In for four... out for six. Then we'll let the breath go natural.",
+  "wu_intro__2": "Let's slow things down... In through the nose for four... out for six. [exhales slowly] Good.",
+  "wu_after": "Now stop steering. Let the breath be natural... just watch it.",
+  "anapana_2__2": "Lost the breath? That's fine. Noticing is the practice. Back to the small area below the nose.",
+  "complete__2": "Well done. Whatever you felt... it's already changing.",
+  "complete__3": "Good. The body has been listened to. It appreciates that."
  }
 }

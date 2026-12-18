@@ -40,6 +40,7 @@
  "guided": [
   {"key": "arrive", "name": "Arrive", "dur": 40, "lines": [[2, "arrive"]],
    "read": "Sit comfortably and soften the face. A hand on the heart, if you like."},
+  {"key": "warmup", "name": "Heart breath", "dur": 75, "pattern": [["in", 4, "in"], ["out", 6, "out"]], "guideUntil": 60, "paceUntil": 60, "lines": [[0, "wu_intro"], [61, "wu_after"]], "read": "A minute of slow breathing: in for four, out for six, as if through the heart. The guru breathes it with you."},
   {"key": "self", "name": "Yourself", "dur": 180, "flex": true, "lines": [[1, "self_1"], [80, "self_2"], [140, "self_3"]],
    "read": "The four phrases, offered to yourself: may I be safe, happy, healthy, and live with ease."},
   {"key": "focus", "name": "Today: {label}", "dur": 300, "flex": true, "lines": [[1, "focus"], [150, "focus_2"]],
@@ -61,6 +62,16 @@
   "wide": "Now let the circle widen... to everyone in this building... this street... this city... this whole world. May all beings be safe... happy... healthy... at ease.",
   "rest": "Now let the words go. Rest in the feeling... whatever is there. Even a small warmth... is plenty.",
   "close": "Gently... come back. Take a little of this kindness with you. You will meet someone today who needs it.",
-  "complete": "Well done. The world is very slightly kinder now. I checked."
+  "complete": "Well done. The world is very slightly kinder now. I checked.",
+  "arrive__2": "Metta... loving-kindness. Soften the face... let the corners of the mouth turn up, just slightly. Nobody is looking.",
+  "arrive__3": "Let's practise some kindness... A hand on the heart helps, if you like. It's not silly. Well... a little silly. It works anyway.",
+  "wu_intro": "Before the kindness... a little breath. In through the nose for four... out slowly for six... as if the breath moves through the heart.",
+  "wu_intro__2": "Let's soften with the breath first... In for four... and a long out-breath for six. [exhales slowly] Like that.",
+  "wu_after": "Let the breath find its own way now.",
+  "wu_after__2": "Good... let the breath go back to normal.",
+  "rest__2": "Let the phrases fade... Stay with whatever warmth is here. A little is enough.",
+  "close__2": "Slowly... come back. Keep some of this kindness handy. Someone will need it.",
+  "complete__2": "Well done. Kindness practised... kindness ready.",
+  "complete__3": "Good. You are a little softer now. It suits you."
  }
 }

@@ -4,6 +4,7 @@
  "title": "Yoga <em>Nidra</em>",
  "short": "Nidra",
  "category": "Sleep",
+ "posture": "lying",
  "c": "#3f7fb5",
  "doneText": "Complete. Rested, and awake.",
  "pace": {"pause": 1.0, "stretch": 1.5, "gap": 1.6, "slower": 1.25},
@@ -33,6 +34,7 @@
  "guided": [
   {"key": "settle", "name": "Lying down", "dur": 75, "lines": [[2, "settle_1", "settle_2", "settle_3", "settle_4"]],
    "read": "Get comfortable on your back. Once it begins, you stay still. The guru brings your attention to sounds, then to the body lying on the floor."},
+  {"key": "warmup", "name": "Belly breath", "dur": 75, "pattern": [["in", 4, "in"], ["out", 6, "out"]], "guideUntil": 60, "paceUntil": 60, "lines": [[0, "wu_intro"], [61, "wu_after"]], "read": "A minute of slow belly breathing, lying still: in for four, out for six."},
   {"key": "sankalpa", "name": "Sankalpa", "dur": 60, "shrink": true, "minQuiet": 8, "lines": [[1, "sankalpa"]],
    "read": "Say your short resolve silently, three times, with feeling."},
   {"key": "rotation", "name": "Through the body", "dur": 215,
@@ -84,6 +86,15 @@
   "sankalpa_2": "Now... remember your sankalpa. The same words... said silently... three times. A seed... planted in very good soil.",
   "return_1": "Now... slowly... come back. Become aware of the breath... the body lying on the floor... the sounds around you.",
   "return_2": "Move the fingers... the toes. Stretch, if you like. Roll onto your side... and rest there a moment. When you are ready... sit up... and open the eyes. Yoga Nidra... is complete.",
-  "complete": "Well rested... and awake. A good combination."
+  "complete": "Well rested... and awake. A good combination.",
+  "settle_1__2": "Yoga Nidra... Lie down on your back... a pillow under the knees if the lower back complains. Arms a little away from the body... palms up. Let the feet fall open.",
+  "settle_1__3": "Time to lie down... This is yogic sleep. The body rests deeply... and a small part of you stays awake to listen. Legs apart... arms by your sides... palms to the ceiling.",
+  "wu_intro": "Let the breath drop into the belly... Breathing in... the belly rises. Breathing out... it falls. Slow... and easy.",
+  "wu_intro__2": "A few slow breaths first... a hand on the belly, if you like. In for four... and a long, lazy out-breath.",
+  "wu_after": "Now let the breath go... it knows what to do.",
+  "wu_after__2": "Good... let the breath breathe itself.",
+  "deep_rest__2": "Now... rest. Nothing left to do. If sleep comes... let it. I'll wake you gently.",
+  "complete__2": "Rested... and here. Well done.",
+  "complete__3": "Well done. Move slowly for a little while... you've earned it."
  }
 }

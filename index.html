@@ -36,6 +36,16 @@
 
   <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span>.</h1>
 
+  <!-- Easy start: pick a feeling (or not) and the app chooses a sit for the time of day -->
+  <section class="easy" id="easy" aria-labelledby="easyTitle">
+    <div class="easyHead"><span class="label" id="easyTitle">Easy start</span><small id="easyWhen"></small></div>
+    <div class="cats easyFeel" id="easyFeel" role="group" aria-label="How are you feeling?"></div>
+    <div class="easyPick">
+      <button class="easyGo" id="easyGo"><i class="easyIc" id="easyIc" aria-hidden="true"></i><span class="easyTxt"><b id="easyName"></b><small id="easyWhy"></small></span><span class="easyPlay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></button>
+      <button class="easyShuffle" id="easyShuffle" aria-label="Pick something else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.200.8 4.300 2.400l2.400 3.200c1.100 1.600 2.300 2.400 4.300 2.400H21M3 17h3.500c1.400 0 2.400-.4 3.300-1.200M14.200 8.200C15 7.400 16 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+    </div>
+  </section>
+
 
   <section class="hero" aria-labelledby="poolTitle">
     <div class="heroBar"><span class="pill" id="poolEyebrow"></span><label class="sel" id="modeRow"><span class="vh">Guidance</span><select id="modeSel"><option value="guided">Guided</option><option value="silent">No guidance</option></select></label></div>

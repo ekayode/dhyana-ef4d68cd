@@ -4,6 +4,7 @@
  "title": "Mindful <em>meditation</em>",
  "short": "Mindful",
  "category": "Breath",
+ "posture": "taught",
  "c": "#5b54c9",
  "doneText": "Complete. I am not the body, I am not even the mind.",
  "lede": {
@@ -74,6 +75,14 @@
   "still_intro": "Now... sit still. Face slightly up... a mild focus between the eyebrows. Whatever the mind does... whatever the body does... ignore it. Let them gossip. You... simply sit.",
   "still_check": "Still sitting? Good. Nothing to do... nowhere to go. Just... this.",
   "close": "Take your time... Slowly... very slowly... open the eyes.",
-  "complete": "Well done. Through the day... whenever you remember... I am not the body. I am not even the mind."
+  "complete": "Well done. Through the day... whenever you remember... I am not the body. I am not even the mind.",
+  "intro__2": "Mindful meditation... Sit cross-legged, or on a chair... spine comfortably upright. Hands on the thighs... palms up. Lift the face just a little... and let a mild focus rest between the eyebrows.",
+  "intro__3": "Here we are... mindful meditation. Very simple. Spine erect... no headrest. Palms up on the thighs. Eyes closed... the attention resting lightly between the eyebrows. Not staring... just resting.",
+  "check_1__2": "Still here? Good... I am not the body... I am not even the mind. The breath as long as the thought.",
+  "check_2__2": "Wandered off? Of course. Welcome back... I am not the body... I am not even the mind.",
+  "check_3__2": "Slow... easy breaths. Let the words ride the breath... no effort.",
+  "still_check__2": "Still here... still sitting. That's all it takes.",
+  "complete__2": "Well done. When the day gets loud... remember. I am not the body. I am not even the mind.",
+  "complete__3": "Good. Keep a little of that distance with you today."
  }
 }

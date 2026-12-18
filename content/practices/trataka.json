@@ -30,6 +30,7 @@
  "guided": [
   {"key": "prep", "name": "Prepare", "dur": 50, "lines": [[2, "prep"]],
    "read": "Candle lit, eyes closed for now. Relax the eyes, the brow and the face."},
+  {"key": "warmup", "name": "Even breath", "dur": 60, "pattern": [["in", 4, "in"], ["out", 4, "out"]], "guideUntil": 46, "paceUntil": 46, "lines": [[0, "wu_intro"], [47, "wu_after"]], "read": "A minute of even breathing, in for four and out for four, eyes still closed."},
   {"key": "gaze1", "name": "Gaze", "dur": 90, "flex": 30, "bell": true, "lines": [[2, "gaze_1"]],
    "read": "Eyes open on the tip of the wick: steady and soft."},
   {"key": "inner1", "name": "Inner flame", "dur": 60, "flex": 60, "bell": true, "lines": [[2, "inner_1"]],
@@ -62,6 +63,13 @@
   "gaze_3": "One last time... open the eyes. Gaze at the flame... no effort... just looking.",
   "inner_3": "Close the eyes... and stay with the inner light as long as it lasts. Then... sit in the stillness behind the eyes.",
   "close": "Cup the palms over the eyes... feel their warmth. Open the eyes into the palms... then slowly lower the hands. And blow out the candle... with gratitude... or at least... carefully.",
-  "complete": "Well done. The flame is out... but a little of it stays with you."
+  "complete": "Well done. The flame is out... but a little of it stays with you.",
+  "prep__2": "Trataka... candle-gazing. The flame about an arm's length away... level with the eyes. Close the eyes for now... relax the brow... and the little muscles around the eyes.",
+  "prep__3": "Let's gaze at the flame... Candle at eye level... an arm's length away. Eyes closed for a moment first... let the face go soft.",
+  "wu_intro": "Before the flame... a few even breaths. In for four... out for four. Steady... like the flame we're about to watch.",
+  "wu_intro__2": "Let the breath become even... four in... four out. [inhales slowly] [exhales slowly] Just like that.",
+  "wu_after": "Good... let the breath settle by itself.",
+  "complete__2": "Well done. The eyes rest now... and so can you.",
+  "complete__3": "Good. A steady gaze... a steadier mind."
  }
 }
