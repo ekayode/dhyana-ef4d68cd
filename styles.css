@@ -214,6 +214,7 @@ dialog::backdrop{background:rgb(10 10 12 / .35);-webkit-backdrop-filter:blur(3px
 .stats div{background:var(--sunk);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .stats b{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.1}
 .stats small{font-size:12px;color:var(--muted)}
+.calCard{padding:18px 20px}
 .calNav{display:flex;align-items:center;justify-content:space-between;font-weight:600}
 .calNav .iconbtn{width:36px;height:36px}
 .cal .dow,.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}

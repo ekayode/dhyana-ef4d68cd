@@ -130,7 +130,9 @@ function addPast(id,d,mins){const h=histLoad(),k=keyOf(d);(h[k]=h[k]||[]).push([
   try{localStorage.setItem("sp-hist",JSON.stringify(h))}catch(e){}
   if(PR[id]){const s=progLoad(PR[id]);s.cycle=s.cycle||PR[id].defaultCycle;s.log=s.log||{};s.log[k]=(s.log[k]||0)+1;progSave(PR[id],s)}}
 function streak(h=histLoad()){const d=new Date();if(!h[keyOf(d)])d.setDate(d.getDate()-1);let n=0;while(h[keyOf(d)]){n++;d.setDate(d.getDate()-1)}return n}
-const pColor=id=>id==="chakras"?"#c2413a":id==="breath"?BW_C.Relaxing:(PR[id]&&PR[id].c)||"#888";
+// Breathwork's own colour: blue sat too close to Yoga Nidra's on the calendar's small dots.
+const BREATH_C="#b07be0";
+const pColor=id=>id==="chakras"?"#c2413a":id==="breath"?BREATH_C:(PR[id]&&PR[id].c)||"#888";
 const pName=id=>id==="chakras"?"Seven chakras":id==="breath"?"Breathwork":(PR[id]&&PR[id].name)||id;
 const sitName=e=>{const x=e[3]&&BW.find(b=>b.id===e[3]);return x?x.name:pName(e[0])};
 function readCount(){return (histLoad()[dateKey()]||[]).length}
@@ -292,7 +294,7 @@ const PICON={
 // Icons draw in the tile's colour (currentColor), so they suit light and dark themes.
 const picon=id=>PICON[id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${PICON[id].replace(/fill="rgba\(255,255,255,(\.\d+)\)"/g,(_,a)=>`fill="currentColor" fill-opacity="${(a*.55).toFixed(2)}"`).replace(/fill="#fff"/g,'fill="currentColor"')}</svg>`:"";
 function renderPractices(){
-  const all=[{id:"chakras",name:"Seven chakras",sub:"A pool for each weekday",c:"#c2413a",category:"Energy"},...ORDER.map(id=>PR[id]),{id:"breath",name:"Breathwork",c:BW_C.Relaxing,category:"Breath"}];
+  const all=[{id:"chakras",name:"Seven chakras",sub:"A pool for each weekday",c:"#c2413a",category:"Energy"},...ORDER.map(id=>PR[id]),{id:"breath",name:"Breathwork",c:BREATH_C,category:"Breath"}];
   const cats=["All",...new Set(all.map(p=>p.category).filter(Boolean))];
   $("cats").innerHTML=cats.map(c=>`<button data-cat="${c}" aria-pressed="${c===catSel}">${c}</button>`).join("");
   $("practices").innerHTML=all.filter(p=>catSel==="All"||p.category===catSel).map(p=>`<button class="prac" style="--c:${p.c}" data-id="${p.id}" aria-pressed="${prefs.practice===p.id}"><i aria-hidden="true">${picon(p.id)}</i><span>${esc(p.name)}</span><small>${esc(p.category||"")}</small></button>`).join("");
