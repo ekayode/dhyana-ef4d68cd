@@ -114,7 +114,10 @@
     ],
     "endGap": 120
    },
-   "read": "Ten minutes with the mantra on the breath. Two light check-ins from the guru."
+   "read": "Ten minutes with the mantra on the breath. Two light check-ins from the guru.",
+   "tend": [
+    "sit_see"
+   ]
   },
   {
    "key": "rest",
@@ -169,6 +172,9 @@
   "complete__2": "Well done. So Hum... I am that. Whatever that turns out to be.",
   "complete__3": "Good. The breath will keep saying it... even when you forget.",
   "inspire_1": "Good... Now let the mantra grow quieter... So... as the breath arrives... Hum... as it leaves. No need to say it... just hear it.",
-  "inspire_2": "If a thought carries you away... that's fine. The next breath... brings the next So."
+  "inspire_2": "If a thought carries you away... that's fine. The next breath... brings the next So.",
+  "sit_see": "Hear the So rising with the in-breath... like a wave coming in. And the Hum... as it draws back out.",
+  "sit_see__2": "Let the mantra rest on the breath... the way a leaf rests on water. No effort to hold it.",
+  "sit_see__3": "Between the Hum and the next So... there's a small pause. Rest there."
  }
 }

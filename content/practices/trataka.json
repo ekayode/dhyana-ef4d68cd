@@ -35,13 +35,13 @@
    "read": "Eyes open on the tip of the wick: steady and soft."},
   {"key": "inner1", "name": "Inner flame", "dur": 60, "flex": 60, "bell": true, "lines": [[2, "inner_1"]],
    "read": "Eyes closed. Watch the afterimage; bring it back to the space between the eyebrows when it drifts."},
-  {"key": "gaze2", "name": "Gaze", "dur": 120, "flex": 30, "bell": true, "lines": [[2, "gaze_2"]],
+  {"key": "gaze2", "name": "Gaze", "dur": 120, "flex": 30, "bell": true, "lines": [[2, "gaze_2"]], "tend": ["gaze_see"],
    "read": "Eyes open on the flame again, a little longer."},
-  {"key": "inner2", "name": "Inner flame", "dur": 90, "flex": 60, "bell": true, "lines": [[2, "inner_2"]],
+  {"key": "inner2", "name": "Inner flame", "dur": 90, "flex": 60, "bell": true, "lines": [[2, "inner_2"]], "tend": ["inner_see"],
    "read": "Eyes closed on the inner flame."},
-  {"key": "gaze3", "name": "Gaze", "dur": 150, "flex": 30, "bell": true, "lines": [[2, "gaze_3"]],
+  {"key": "gaze3", "name": "Gaze", "dur": 150, "flex": 30, "bell": true, "lines": [[2, "gaze_3"]], "tend": ["gaze_see"],
    "read": "The last and longest gaze. No effort, just looking."},
-  {"key": "inner3", "name": "Stillness", "dur": 180, "flex": 600, "bell": true, "lines": [[2, "inner_3"]],
+  {"key": "inner3", "name": "Stillness", "dur": 180, "flex": 600, "bell": true, "lines": [[2, "inner_3"]], "tend": ["inner_see"],
    "read": "Eyes closed. Stay with the inner light as long as it lasts, then sit in the stillness behind the eyes."},
   {"key": "close", "name": "Close", "dur": 30, "lines": [[1, "close"]],
    "read": "Palms over the eyes, open into the palms, then blow out the candle."}
@@ -55,6 +55,10 @@
   {"key": "inner3", "name": "Stillness", "dur": 180, "flex": 600, "bell": true, "read": "Bell: eyes closed until three bells end it."}
  ],
  "say": {
+  "gaze_see": "Soft eyes... soft brow. Let the flame do the work of holding you.",
+  "gaze_see__2": "Notice the colours in the flame... the blue at its base... the gold... the bright tip.",
+  "inner_see": "The inner flame may change colour... gold... green... violet. Let it be whatever it is.",
+  "inner_see__2": "Imagine a soft golden light resting between the eyebrows... warm... steady... like the flame.",
   "prep": "Today... Trataka. The flame at eye level... about an arm's length away. Sit comfortably upright. Close the eyes for a moment... and relax the eyes... the brow... the whole face.",
   "gaze_1": "Now open the eyes... and gaze at the flame. Rest the eyes on the tip of the wick. Steady... soft... blinking as little as is comfortable. If the eyes water... let them. It is only plumbing.",
   "inner_1": "Now close the eyes. Watch the image of the flame... inside. When it drifts... gently bring it back to the space between the eyebrows. When it fades... just watch the darkness.",

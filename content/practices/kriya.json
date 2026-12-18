@@ -35,12 +35,12 @@
    "read": "Settle into the posture. The guru then explains the one thought that carries the whole practice."},
   {"key": "breath", "name": "Breath and thought", "dur": 420, "flex": true,
    "pattern": [["in", 5, "kin"], ["out", 6, "kout"]], "guideUntil": 75, "paceUntil": 75,
-   "lines": [[0, "begin"], [75, "own"]], "every": {"from": 180, "step": 180, "keys": ["check_1", "check_2", "check_3"], "endGap": 60},
+   "lines": [[0, "begin"], [75, "own"]], "tend": ["breath_see"], "every": {"from": 180, "step": 180, "keys": ["check_1", "check_2", "check_3"], "endGap": 60},
    "read": "Inhale gently, silently saying “I am not the body.” Exhale gently, “I am not even the mind.” Each breath lasts as long as its thought. The guru breathes it with you for about a minute, then checks in every few minutes."},
   {"key": "aaa", "name": "Aaah, seven times", "dur": 100,
    "lines": [[1, "aaa_intro"], [26, "n1"], [37, "n2"], [48, "n3"], [59, "n4"], [70, "n5"], [81, "n6"], [92, "n7"]],
    "read": "Mouth wide open, exhale fully into a long “Aaah” from just below the navel, loud enough to feel the vibration. Seven times; the guru counts."},
-  {"key": "still", "name": "Stillness", "dur": 300, "flex": true, "bell": true, "lines": [[3, "still_intro"], ["50%", "still_check"]],
+  {"key": "still", "name": "Stillness", "dur": 300, "flex": true, "bell": true, "lines": [[3, "still_intro"], ["50%", "still_check"]], "tend": ["still_see"],
    "read": "Face slightly up, a mild focus between the eyebrows. Ignore whatever the mind and body do, and simply sit. One brief check-in halfway."},
   {"key": "close", "name": "Close", "dur": 30, "bell": true, "lines": [[3, "close"]],
    "read": "Take your time, then open the eyes very slowly."}
@@ -54,6 +54,10 @@
    "read": "A bell. Face slightly up, a mild focus between the eyebrows. Simply sit. Three bells end it."}
  ],
  "say": {
+  "breath_see": "Feel the breath travel... in through the nose... all the way down... and slowly out. The thought rides along.",
+  "breath_see__2": "Keep a gentle focus between the eyebrows... soft... like looking at a distant horizon.",
+  "still_see": "Notice the space behind the thoughts... the one who is watching them. Rest as that.",
+  "still_see__2": "Face slightly lifted... brow soft... the breath doing its own thing. Just sit.",
   "intro": "Today... mindful meditation. Very simple... very powerful. Sit cross-legged... spine comfortably erect. A backrest is fine... a headrest, no. Hands on the thighs... palms up. Lift the face... just slightly. Eyes closed... and a mild focus... between the eyebrows.",
   "teach": "Here is the whole secret. Breathing in... silently say... I am not the body. Breathing out... I am not even the mind. Let each breath last... as long as its thought. Gently. No forcing.",
   "begin": "Let us begin... together.",

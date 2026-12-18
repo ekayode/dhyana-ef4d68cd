@@ -31,12 +31,12 @@
   {"key": "arrive", "name": "Arrive", "dur": 40, "lines": [[2, "arrive"]],
    "read": "Sit upright, still and comfortable. Eyes closed."},
   {"key": "warmup", "name": "Slow breaths", "dur": 75, "pattern": [["in", 4, "in"], ["out", 6, "out"]], "guideUntil": 60, "paceUntil": 60, "lines": [[0, "wu_intro"], [61, "wu_after"]], "read": "A minute of slow breathing, in for four and out for six, before the breath goes natural."},
-  {"key": "anapana", "name": "Breath at the nose", "dur": 300, "flex": true, "lines": [[1, "anapana_1"], [150, "anapana_2"]],
+  {"key": "anapana", "name": "Breath at the nose", "dur": 300, "flex": true, "lines": [[1, "anapana_1"], [150, "anapana_2"]], "tend": ["anapana_see"],
    "read": "Feel the natural breath where it touches the small area below the nose. Just know it coming in and going out."},
   {"key": "scan", "name": "The scan", "dur": 600, "flex": true, "bell": true,
-   "lines": [[3, "scan_1"], [70, "scan_2"], [190, "scan_3"], [330, "scan_4"], [450, "scan_5"]],
+   "lines": [[3, "scan_1"], [70, "scan_2"], [190, "scan_3"], [330, "scan_4"], [450, "scan_5"]], "tend": ["scan_see"],
    "read": "From the top of the head down to the toes, then back up, part by part, noticing sensations without reacting to them."},
-  {"key": "equal", "name": "The whole body", "dur": 180, "flex": true, "bell": true, "lines": [[3, "equal"]],
+  {"key": "equal", "name": "The whole body", "dur": 180, "flex": true, "bell": true, "lines": [[3, "equal"]], "tend": ["equal_see"],
    "read": "Rest with the whole body at once. Whatever arises will pass."},
   {"key": "close", "name": "Sharing", "dur": 60, "bell": true, "lines": [[3, "close"]],
    "read": "Share what you've cultivated: may all beings be happy, peaceful and free."}
@@ -50,6 +50,12 @@
    "read": "A bell. Rest with the whole body at once. Three bells end it."}
  ],
  "say": {
+  "anapana_see": "Notice the breath at the nostrils... a little cooler coming in... a little warmer going out.",
+  "anapana_see__2": "Each breath is slightly different from the last. See if you can notice how.",
+  "scan_see": "If a part of the body feels blank... no sensation at all... just wait there a breath or two. Something usually appears.",
+  "scan_see__2": "A strong sensation? Don't fight it... don't feed it. Watch it... like weather passing.",
+  "equal_see": "Feel the whole body breathing... one field of tiny sensations... changing moment to moment.",
+  "equal_see__2": "Pleasant... unpleasant... neutral. All of it... just passing through.",
   "arrive": "Today... the body scan. Sit upright... still... comfortable. Close the eyes. For the next twenty minutes... the body is your laboratory.",
   "anapana_1": "Bring attention to the small area below the nose... above the upper lip. Feel the breath as it comes in... and as it goes out. Natural breath. Don't control it... just know it.",
   "anapana_2": "The mind wanders... that is its job. Yours is to notice... and come back to the breath at the nose. Again... and again. Each return... is one repetition at the gym.",

@@ -33,6 +33,10 @@ Any line `x` can have variants `x__2`, `x__3`… next to it in the same file. Ea
 - `in_d`, `in_e`, `out_d`, `out_e`: breath cues where the guru breathes audibly (`[inhales slowly]`, `[exhales slowly]`, `[sighs]` are Eleven v4 audio tags), used now and then among the plain ones.
 - `bye_<time of day>*`: sometimes added after the last words.
 
+### Silence and check-ins
+
+The guru talks for at most about a quarter of each section and stays quiet for the rest. A step with `"tend": [keys]` also gets a few unscheduled check-ins spread through its silences: the practice's own imagery or reflection (its `tend` keys, e.g. `brow_see`), `back*` (return to the breath), `body*` / `posture_soft*` (shoulders, jaw, neck, spine, hands; `body_lying*` / `posture_lying*` for Yoga Nidra), and `comfort*` (adjust if something aches). They keep at least 20 seconds of quiet around every line (more in longer steps), never push a step's speech past 25%, thin out as a long sit goes on, are each said at most once a sit, and are only used once recorded. A line written `"~key"` is a second thought: dropped when a short session leaves no room for it, and about half the time swapped for a check-in when the step is already full. Yoga Nidra and the teaching steps (posture, learning the mantra, the counted Aaah) keep their own pacing.
+
 Every practice has a short beginner breathing step (`warmup`, or its own breath step) before the main practice.
 
 The full script is about 16,500 characters (chakras about 3,900, the other practices about 12,500). Lines without a recording fall back to the device's own voice.

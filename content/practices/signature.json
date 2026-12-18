@@ -105,10 +105,13 @@
     ],
     [
      "60%",
-     "root_2"
+     "~root_2"
     ]
    ],
-   "read": "Base of the spine, earth. Silently “lam” on each out-breath; let fear rest on the ground."
+   "read": "Base of the spine, earth. Silently “lam” on each out-breath; let fear rest on the ground.",
+   "tend": [
+    "root_see"
+   ]
   },
   {
    "key": "sacral",
@@ -124,10 +127,13 @@
     ],
     [
      "60%",
-     "sacral_2"
+     "~sacral_2"
     ]
    ],
-   "read": "Low belly, water. Silently “vam”; let guilt wash through."
+   "read": "Low belly, water. Silently “vam”; let guilt wash through.",
+   "tend": [
+    "sacral_see"
+   ]
   },
   {
    "key": "solar",
@@ -143,10 +149,13 @@
     ],
     [
      "60%",
-     "solar_2"
+     "~solar_2"
     ]
    ],
-   "read": "Under the ribs, fire. Silently “ram”; let old shame burn down."
+   "read": "Under the ribs, fire. Silently “ram”; let old shame burn down.",
+   "tend": [
+    "solar_see"
+   ]
   },
   {
    "key": "heart",
@@ -162,10 +171,13 @@
     ],
     [
      "60%",
-     "heart_2"
+     "~heart_2"
     ]
    ],
-   "read": "Center of the chest, air. Silently “yam”; let grief be held gently."
+   "read": "Center of the chest, air. Silently “yam”; let grief be held gently.",
+   "tend": [
+    "heart_see"
+   ]
   },
   {
    "key": "throat",
@@ -181,10 +193,13 @@
     ],
     [
      "60%",
-     "throat_2"
+     "~throat_2"
     ]
    ],
-   "read": "Throat, sound. Silently “ham”; let what isn't true go quiet."
+   "read": "Throat, sound. Silently “ham”; let what isn't true go quiet.",
+   "tend": [
+    "throat_see"
+   ]
   },
   {
    "key": "brow",
@@ -200,10 +215,13 @@
     ],
     [
      "60%",
-     "brow_2"
+     "~brow_2"
     ]
    ],
-   "read": "Between the eyebrows, light. Silently “om”; let the edges between things soften."
+   "read": "Between the eyebrows, light. Silently “om”; let the edges between things soften.",
+   "tend": [
+    "brow_see"
+   ]
   },
   {
    "key": "crown",
@@ -219,10 +237,13 @@
     ],
     [
      "60%",
-     "crown_2"
+     "~crown_2"
     ]
    ],
-   "read": "Crown of the head, space. No sound; let each out-breath loosen your grip."
+   "read": "Crown of the head, space. No sound; let each out-breath loosen your grip.",
+   "tend": [
+    "crown_see"
+   ]
   },
   {
    "key": "all",
@@ -238,10 +259,13 @@
     ],
     [
      "60%",
-     "all_2"
+     "~all_2"
     ]
    ],
-   "read": "All seven centers at once: one column of light from the ground to the crown. Rest in it."
+   "read": "All seven centers at once: one column of light from the ground to the crown. Rest in it.",
+   "tend": [
+    "all_see"
+   ]
   },
   {
    "key": "close",
@@ -359,6 +383,29 @@
   "close__2": "Gently... come back down. Feel the body... warm and whole. Move the fingers... and open the eyes when you're ready.",
   "complete": "Well done. All seven... risen. Carry it gently.",
   "complete__2": "Good. You are more here than when we began.",
-  "complete__3": "Well done. Rest a while before you move on... let it land."
+  "complete__3": "Well done. Rest a while before you move on... let it land.",
+  "root__2": "Begin at the base of the spine... where you meet the earth. Imagine a deep red glow there... warm... heavy... steady. On each out-breath... silently... lam. You are held.",
+  "sacral__2": "Rise to the low belly... a hand's width below the navel. Picture a warm orange light there... moving like water. On each out-breath... silently... vam. Let it flow.",
+  "solar__2": "Up now... to the space under the ribs. A golden yellow light... like a small sun in the belly. Feel its warmth spread. On each out-breath... silently... ram.",
+  "heart__2": "Now the center of the chest. Imagine a soft green light there... widening a little with every breath. On each out-breath... silently... yam. Let the heart be a little more open.",
+  "throat__2": "Rise to the throat. Picture a clear, sky-blue light... cool... clean. Soften the jaw... the tongue... the neck. On each out-breath... silently... ham.",
+  "brow__2": "Now the space between the eyebrows. Imagine a soft indigo light there... deep violet... like the sky just after dusk. On each out-breath... silently... om. Let the eyes rest behind it.",
+  "crown__2": "And now... the crown of the head. Picture a soft white light... opening upward... like a lotus. No sound here... only space. Let it open.",
+  "root_2__2": "What would it feel like... to be completely safe? Just for this one breath. Lam.",
+  "sacral_2__2": "Let the hips soften... the belly soften. Something in you already knows how to flow. Vam.",
+  "solar_2__2": "Where in your life could you use a little more fire? Breathe into it. Ram.",
+  "heart_2__2": "Think of someone you love... and let that feeling rest right here... in the chest. Yam.",
+  "throat_2__2": "What is the one true thing you need to hear today? Let it rise... quietly. Ham.",
+  "brow_2__2": "Behind the closed eyes... let the indigo deepen. No need to see anything. Just look. Om.",
+  "crown_2__2": "Let the top of the head feel open... as if the sky begins right there.",
+  "root_see": "Feel the weight of the hips... the legs... heavy... like roots reaching down into warm, red earth.",
+  "sacral_see": "Let the orange light ripple... the belly soft... the hips loose. Nothing held.",
+  "solar_see": "Let the golden light grow a little brighter with each in-breath... warm... strong... yours.",
+  "heart_see": "Feel the chest rise... and fall... the green light opening a little wider each time. Room for everything.",
+  "throat_see": "Let the blue light cool the throat... the breath passing through it... smooth... unforced.",
+  "brow_see": "Rest your attention between the brows... the indigo light soft and steady... like a quiet lamp in the dark.",
+  "crown_see": "Let a soft violet-white light pour down from the crown... over the face... the shoulders... the whole body.",
+  "all_see": "Feel the column of light... red at the base... rising through orange... gold... green... blue... indigo... to white at the crown.",
+  "all_see__2": "Breathe up the spine... root to crown... and let the out-breath settle back down. Up... and down. Like a tide."
  }
 }

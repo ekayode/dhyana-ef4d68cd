@@ -432,6 +432,146 @@
    "hash": "29aab7caac35",
    "dur": 2.19
   },
+  "common-back": {
+   "file": "common-back.mp3",
+   "hash": "fcd401c72e74",
+   "dur": 3.71
+  },
+  "common-back__2": {
+   "file": "common-back__2.mp3",
+   "hash": "3c7d3610eafc",
+   "dur": 5.07
+  },
+  "common-back__3": {
+   "file": "common-back__3.mp3",
+   "hash": "635b1ae35715",
+   "dur": 4.21
+  },
+  "common-back__4": {
+   "file": "common-back__4.mp3",
+   "hash": "6428abc1cc2b",
+   "dur": 5.25
+  },
+  "common-back__5": {
+   "file": "common-back__5.mp3",
+   "hash": "840c9a49a5b3",
+   "dur": 5.8
+  },
+  "common-back__6": {
+   "file": "common-back__6.mp3",
+   "hash": "7b1300628875",
+   "dur": 5.07
+  },
+  "common-back__7": {
+   "file": "common-back__7.mp3",
+   "hash": "71d9e3b35c8d",
+   "dur": 5.41
+  },
+  "common-back__8": {
+   "file": "common-back__8.mp3",
+   "hash": "58e51452caee",
+   "dur": 5.41
+  },
+  "common-back__9": {
+   "file": "common-back__9.mp3",
+   "hash": "ed47edf38bbd",
+   "dur": 5.41
+  },
+  "common-back__10": {
+   "file": "common-back__10.mp3",
+   "hash": "c8b45dc87c46",
+   "dur": 3.16
+  },
+  "common-body": {
+   "file": "common-body.mp3",
+   "hash": "69b14b2e9c70",
+   "dur": 5.56
+  },
+  "common-body__2": {
+   "file": "common-body__2.mp3",
+   "hash": "e3ea1d97bc26",
+   "dur": 5.15
+  },
+  "common-body__3": {
+   "file": "common-body__3.mp3",
+   "hash": "d76c68f54e0f",
+   "dur": 4.28
+  },
+  "common-body__4": {
+   "file": "common-body__4.mp3",
+   "hash": "a0dbefcea8e7",
+   "dur": 8.28
+  },
+  "common-body__5": {
+   "file": "common-body__5.mp3",
+   "hash": "d9d43b5f43d5",
+   "dur": 6.84
+  },
+  "common-body__6": {
+   "file": "common-body__6.mp3",
+   "hash": "34ba5ba6efe4",
+   "dur": 4.99
+  },
+  "common-body__7": {
+   "file": "common-body__7.mp3",
+   "hash": "d958319a6749",
+   "dur": 5.8
+  },
+  "common-body__8": {
+   "file": "common-body__8.mp3",
+   "hash": "dfaa69f6c39f",
+   "dur": 9.56
+  },
+  "common-body__9": {
+   "file": "common-body__9.mp3",
+   "hash": "ea54be9bc950",
+   "dur": 7.08
+  },
+  "common-body__10": {
+   "file": "common-body__10.mp3",
+   "hash": "788d707b2dd2",
+   "dur": 5.88
+  },
+  "common-body_lying": {
+   "file": "common-body_lying.mp3",
+   "hash": "384b949d1fdc",
+   "dur": 3.87
+  },
+  "common-body_lying__2": {
+   "file": "common-body_lying__2.mp3",
+   "hash": "e74eef7bc351",
+   "dur": 3.47
+  },
+  "common-body_lying__3": {
+   "file": "common-body_lying__3.mp3",
+   "hash": "3d9c3d89b976",
+   "dur": 6.03
+  },
+  "common-body_lying__4": {
+   "file": "common-body_lying__4.mp3",
+   "hash": "e5f582bf7bd9",
+   "dur": 4.52
+  },
+  "common-comfort": {
+   "file": "common-comfort.mp3",
+   "hash": "9807b0510e55",
+   "dur": 8.12
+  },
+  "common-comfort__2": {
+   "file": "common-comfort__2.mp3",
+   "hash": "014e96bb2871",
+   "dur": 5.33
+  },
+  "common-comfort__3": {
+   "file": "common-comfort__3.mp3",
+   "hash": "0094f6f171f5",
+   "dur": 5.96
+  },
+  "common-comfort__4": {
+   "file": "common-comfort__4.mp3",
+   "hash": "7a9d8b9dcedc",
+   "dur": 7
+  },
   "common-on_your_own__2": {
    "file": "common-on_your_own__2.mp3",
    "hash": "eda827f39289",
@@ -907,6 +1047,121 @@
    "hash": "2fac25db82bb",
    "dur": 5.07
   },
+  "signature-root__2": {
+   "file": "signature-root__2.mp3",
+   "hash": "05da8ba00365",
+   "dur": 17.32
+  },
+  "signature-sacral__2": {
+   "file": "signature-sacral__2.mp3",
+   "hash": "0f182ceadb55",
+   "dur": 15.07
+  },
+  "signature-solar__2": {
+   "file": "signature-solar__2.mp3",
+   "hash": "436f4a11f8df",
+   "dur": 15.15
+  },
+  "signature-heart__2": {
+   "file": "signature-heart__2.mp3",
+   "hash": "2c1d99de1f6e",
+   "dur": 15.39
+  },
+  "signature-throat__2": {
+   "file": "signature-throat__2.mp3",
+   "hash": "6484b2f99a24",
+   "dur": 15.88
+  },
+  "signature-brow__2": {
+   "file": "signature-brow__2.mp3",
+   "hash": "9bc1b922742d",
+   "dur": 17.95
+  },
+  "signature-crown__2": {
+   "file": "signature-crown__2.mp3",
+   "hash": "f5b4a261a201",
+   "dur": 13.17
+  },
+  "signature-root_2__2": {
+   "file": "signature-root_2__2.mp3",
+   "hash": "193bfd754dd1",
+   "dur": 7.55
+  },
+  "signature-sacral_2__2": {
+   "file": "signature-sacral_2__2.mp3",
+   "hash": "680b312869e6",
+   "dur": 8.12
+  },
+  "signature-solar_2__2": {
+   "file": "signature-solar_2__2.mp3",
+   "hash": "d37a98f4b4af",
+   "dur": 6.27
+  },
+  "signature-heart_2__2": {
+   "file": "signature-heart_2__2.mp3",
+   "hash": "e03b1dc47516",
+   "dur": 7.55
+  },
+  "signature-throat_2__2": {
+   "file": "signature-throat_2__2.mp3",
+   "hash": "36f9eea13df5",
+   "dur": 7.71
+  },
+  "signature-brow_2__2": {
+   "file": "signature-brow_2__2.mp3",
+   "hash": "d823a8ca0ba6",
+   "dur": 8.91
+  },
+  "signature-crown_2__2": {
+   "file": "signature-crown_2__2.mp3",
+   "hash": "4e8625d41013",
+   "dur": 5.8
+  },
+  "signature-root_see": {
+   "file": "signature-root_see.mp3",
+   "hash": "f3b57aa85ba8",
+   "dur": 9.4
+  },
+  "signature-sacral_see": {
+   "file": "signature-sacral_see.mp3",
+   "hash": "8fcae3eeadf2",
+   "dur": 7.24
+  },
+  "signature-solar_see": {
+   "file": "signature-solar_see.mp3",
+   "hash": "cfab4ae4b18a",
+   "dur": 8.52
+  },
+  "signature-heart_see": {
+   "file": "signature-heart_see.mp3",
+   "hash": "c822b155b3d0",
+   "dur": 9.72
+  },
+  "signature-throat_see": {
+   "file": "signature-throat_see.mp3",
+   "hash": "5fc484c078af",
+   "dur": 7.71
+  },
+  "signature-brow_see": {
+   "file": "signature-brow_see.mp3",
+   "hash": "0664621a997f",
+   "dur": 9.09
+  },
+  "signature-crown_see": {
+   "file": "signature-crown_see.mp3",
+   "hash": "e86a4965b743",
+   "dur": 9.56
+  },
+  "signature-all_see": {
+   "file": "signature-all_see.mp3",
+   "hash": "6d9d4a091efd",
+   "dur": 12.12
+  },
+  "signature-all_see__2": {
+   "file": "signature-all_see__2.mp3",
+   "hash": "a51df3a30721",
+   "dur": 10.53
+  },
   "nidra-settle_1": {
    "file": "nidra-settle_1.mp3",
    "hash": "bb50a3858de8",
@@ -1107,6 +1362,26 @@
    "hash": "5f85a174a679",
    "dur": 4.91
   },
+  "kriya-breath_see": {
+   "file": "kriya-breath_see.mp3",
+   "hash": "6c6017007f88",
+   "dur": 9.8
+  },
+  "kriya-breath_see__2": {
+   "file": "kriya-breath_see__2.mp3",
+   "hash": "6abb646fd5d5",
+   "dur": 7.24
+  },
+  "kriya-still_see": {
+   "file": "kriya-still_see.mp3",
+   "hash": "3ba9491ef11d",
+   "dur": 7
+  },
+  "kriya-still_see__2": {
+   "file": "kriya-still_see__2.mp3",
+   "hash": "4b87d4c72247",
+   "dur": 7.24
+  },
   "kriya-intro": {
    "file": "kriya-intro.mp3",
    "hash": "ae9208ecdd24",
@@ -1256,6 +1531,36 @@
    "file": "kriya-complete__3.mp3",
    "hash": "78aa168be453",
    "dur": 3.71
+  },
+  "metta-self_see": {
+   "file": "metta-self_see.mp3",
+   "hash": "d01d68747e04",
+   "dur": 8.91
+  },
+  "metta-self_see__2": {
+   "file": "metta-self_see__2.mp3",
+   "hash": "b8ccb213c609",
+   "dur": 8.28
+  },
+  "metta-focus_see": {
+   "file": "metta-focus_see.mp3",
+   "hash": "6b0317cbaeac",
+   "dur": 8.44
+  },
+  "metta-focus_see__2": {
+   "file": "metta-focus_see__2.mp3",
+   "hash": "4c23ea0638d0",
+   "dur": 7.16
+  },
+  "metta-wide_see": {
+   "file": "metta-wide_see.mp3",
+   "hash": "e46d160addf2",
+   "dur": 9.64
+  },
+  "metta-wide_see__2": {
+   "file": "metta-wide_see__2.mp3",
+   "hash": "b9a237a7fc4b",
+   "dur": 6.43
   },
   "metta-arrive": {
    "file": "metta-arrive.mp3",
@@ -1416,6 +1721,36 @@
    "file": "metta-d7-focus_2.mp3",
    "hash": "4111137b20e7",
    "dur": 15.39
+  },
+  "vipassana-anapana_see": {
+   "file": "vipassana-anapana_see.mp3",
+   "hash": "4bc1f50bbd93",
+   "dur": 7.47
+  },
+  "vipassana-anapana_see__2": {
+   "file": "vipassana-anapana_see__2.mp3",
+   "hash": "2bae76e6e3ab",
+   "dur": 5.64
+  },
+  "vipassana-scan_see": {
+   "file": "vipassana-scan_see.mp3",
+   "hash": "48c9640d9db4",
+   "dur": 9.09
+  },
+  "vipassana-scan_see__2": {
+   "file": "vipassana-scan_see__2.mp3",
+   "hash": "680bab777a27",
+   "dur": 7.39
+  },
+  "vipassana-equal_see": {
+   "file": "vipassana-equal_see.mp3",
+   "hash": "ce8c5e4dd0f4",
+   "dur": 8.36
+  },
+  "vipassana-equal_see__2": {
+   "file": "vipassana-equal_see__2.mp3",
+   "hash": "87308a6cc87a",
+   "dur": 6.69
   },
   "vipassana-arrive": {
    "file": "vipassana-arrive.mp3",
@@ -1601,6 +1936,41 @@
    "file": "sohum-inspire_2.mp3",
    "hash": "3db84c43a5e0",
    "dur": 6.61
+  },
+  "sohum-sit_see": {
+   "file": "sohum-sit_see.mp3",
+   "hash": "0a06ed47d041",
+   "dur": 8.99
+  },
+  "sohum-sit_see__2": {
+   "file": "sohum-sit_see__2.mp3",
+   "hash": "a732fd29dd83",
+   "dur": 7.47
+  },
+  "sohum-sit_see__3": {
+   "file": "sohum-sit_see__3.mp3",
+   "hash": "c274bb4f5328",
+   "dur": 6.03
+  },
+  "trataka-gaze_see": {
+   "file": "trataka-gaze_see.mp3",
+   "hash": "83c065c15af2",
+   "dur": 6.53
+  },
+  "trataka-gaze_see__2": {
+   "file": "trataka-gaze_see__2.mp3",
+   "hash": "b89d7c26d83d",
+   "dur": 7.31
+  },
+  "trataka-inner_see": {
+   "file": "trataka-inner_see.mp3",
+   "hash": "043ef9b6b90d",
+   "dur": 8.12
+  },
+  "trataka-inner_see__2": {
+   "file": "trataka-inner_see__2.mp3",
+   "hash": "40a8f019fc5d",
+   "dur": 9.17
   },
   "trataka-prep": {
    "file": "trataka-prep.mp3",

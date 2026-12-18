@@ -31,8 +31,8 @@ function SEGS(d){
     lines:[[0,"intro"],...(d.breath.lines||[]),[T.breath-G,"on_your_own"]]},
    {key:"pool",name:"The pool",dur:T.pool,read:d.say.pool.replace(/\.\.\./g,","),lines:[[1,"pool"]]},
    {key:"sit",name:"Meditation",dur:T.meditation,bell:true,flex:true,
-    read:"Silence, with two brief check-ins from the guru, a third and two-thirds of the way through, on the breath, the pool and your question. When a thought pulls you away, notice it and return to the breath.",
-    lines:[[3,"meditate"],...DATA.checkins.map((s,k)=>[s,"checkin_"+(k+1)])]},
+    read:"Mostly silence. The guru checks in on the breath, the pool and your question a third and two-thirds of the way through, and now and then reminds you of the breath or the body. When a thought pulls you away, notice it and return to the breath.",
+    lines:[[3,"meditate"],...DATA.checkins.map((s,k)=>[s,"checkin_"+(k+1)])],tend:[]},
    {key:"seal",name:"Seal",dur:T.seal,bell:true,read:d.seal,lines:[[3,"seal_intro","seal"]]}
   ];
 }
@@ -53,12 +53,12 @@ const LEDE={
 // shrink: the step may get shorter for a short session, but never takes extra time.
 // Only flexible steps change length; their check-ins and cues spread out in proportion, and the spoken guidance stays as it is.
 const TIMES=[5,10,15,20,30,45,60,90,120]; // minutes offered besides each practice's default
-function speechSecs(keys){return keys.reduce((a,k)=>{const id=k==="in"||k==="out"?null:baseClipId(k),pace=id&&paceOf(id),
-    durs=id&&CLIPS?variants(id).map(v=>CLIPS.clips[v]&&CLIPS.clips[v].dur).filter(Boolean):[];
+function speechSecs(keys){return keys.reduce((a,k)=>{k=k.replace(/^~/,"");const id=k==="in"||k==="out"?null:k[0]==="="?k.slice(1):baseClipId(k),pace=id&&paceOf(id),
+    durs=id&&CLIPS?(k[0]==="="?[id]:variants(id)).map(v=>CLIPS.clips[v]&&CLIPS.clips[v].dur).filter(Boolean):[];
   return a+(durs.length?Math.max(...durs):8)*(pace&&pace.slower||1)+(pace&&pace.gap!=null?pace.gap:GAP)},0)}
 // The shortest a flexible step can be: room for all its spoken cues plus a little quiet (minQuiet; otherwise 20s, and at least 45s overall), and never shorter than its guided breathing.
-function minDur(s){if(!s.dur)return 0;
-  let m=s.minQuiet!=null?speechSecs((s.lines||[]).flatMap(l=>l.slice(1)))+s.minQuiet:Math.max(45,speechSecs((s.lines||[]).flatMap(l=>l.slice(1)))+20);
+function minDur(s){if(!s.dur)return 0;const said=speechSecs((s.lines||[]).flatMap(l=>l.slice(1)).filter(k=>k[0]!=="~"));
+  let m=s.minQuiet!=null?said+s.minQuiet:Math.max(45,said+20);
   if(s.guideUntil!=null)m=Math.max(m,s.guideUntil+20);return Math.min(m,s.dur)}
 // Durations for each step so the session lasts target seconds, or null if it can't be that short.
 function fitDurs(list,target){
@@ -81,9 +81,12 @@ function shape(list,target,fill=t=>t){
     const dur=durs[i],r=s.dur?dur/s.dur:1,g=t=>t<0?dur+t:t;
     // Cues in a flexible step move with it, except the opening words and anything tied to the guided breathing.
     const at=t=>typeof t==="string"?Math.round(dur*parseFloat(t)/100):t<0?dur+t:(s.flex||s.shrink)&&t>5&&!(s.guideUntil!=null&&t<=s.guideUntil)?Math.round(t*r):t;
-    const lines=(s.lines||[]).map(([t,...k])=>[at(t),...k]);
+    let lines=(s.lines||[]).map(([t,...k])=>[at(t),...k]);
     if(s.every){const e=s.every,f=s.flex||s.shrink?r:1;for(let t=e.from*f,k=0;t<=dur-(e.endGap||60);t+=Math.max(60,e.step*f),k++)lines.push([Math.round(t),e.keys[k%e.keys.length]])}
     lines.sort((a,b)=>a[0]-b[0]);
+    // A line marked "~key" is a second thought: said only when the step has room for it, so speech stays under about a quarter of it.
+    const roomy=speechSecs(lines.flatMap(l=>l.slice(1)))<=dur*.25;
+    lines=lines.filter(l=>roomy||!l.slice(1).some(k=>k[0]==="~")).map(([t,...k])=>{const o=[t,...k.map(x=>x.replace(/^~/,""))];if(k.some(x=>x[0]==="~"))o.opt=1;return o});
     return {...s,dur,lines,name:fill(s.name),read:fill(s.read),
       guideUntil:s.guideUntil!=null?g(s.guideUntil):undefined,paceUntil:s.paceUntil!=null?g(s.paceUntil):undefined};
   }).filter(s=>s.dur>0);
@@ -439,6 +442,48 @@ function placeLater(key){const id=extra("common-"+key);if(!id)return;loadClips([
   const s=segs.filter(x=>x.dur>=150&&!x.waitVoice).sort((a,b)=>b.dur-a.dur)[0];if(!s)return;
   for(let i=0;i<8;i++){const t=Math.round(s.dur*(.2+Math.random()*.2));
     if(t>(s.guideUntil||0)+10&&t<s.dur-30&&s.lines.every(l=>Math.abs(l[0]-t)>30)){s.lines.push([t,key]);s.lines.sort((a,b)=>a[0]-b[0]);return}}}
+/* ---------- the quiet between: an attentive teacher, not a script ---------- */
+// A step with "tend": [keys] gets a few short check-ins spread through its silences: the practice's own imagery and reflections
+// (its tend keys), a return to the breath, a gentle body check (shoulders, jaw, spine, hands) or an invitation to adjust.
+// All the speech in a step, these included, stays within about a quarter of it, with at least `quiet` seconds of silence on either
+// side of every line (more in longer steps). Long steps get only a handful, further apart as the sit deepens.
+// Each line is said at most once a sit, never the one heard last time if there's another, and only if it has a recording.
+const TEND_MIX=["back","body","own","back","comfort","own","body","back","own"];
+let tendUsed=new Set(),tendN=0;
+function tendPick(base){if(!CLIPS)return null;const all=variants(base).filter(v=>CLIPS.clips[v]),used=new Set([...tendUsed,...Object.values(varPick)]);
+  const left=all.filter(v=>!used.has(v));if(!left.length)return null;
+  const recent=said["t:"+base]||[],fresh=left.filter(v=>!recent.includes(v)),from=fresh.length?fresh:left,pick=from[Math.floor(Math.random()*from.length)];
+  said["t:"+base]=[pick,...recent.filter(v=>v!==pick)].slice(0,Math.max(1,Math.floor(all.length/2)));tendUsed.add(pick);return pick}
+function tendLine(cat,s){const p=P(),lying=p&&p.posture==="lying";
+  if(lying&&cat==="comfort")cat="body"; // lying still: no invitations to shift about
+  const bases=cat==="own"?(s.tend||[]).map(k=>baseClipId(k)):cat==="back"?["common-back"]:cat==="comfort"?["common-comfort"]
+    :lying?["common-body_lying","common-posture_lying"]:["common-body","common-posture_soft"];
+  for(const b of bases.sort(()=>Math.random()-.5)){const id=tendPick(b);if(id)return id}return null}
+function tendPlan(s){const quiet=Math.min(150,Math.max(20,14+s.dur*.06)),busy=s.lines.map(([t,...k])=>[t,t+speechSecs(k)]);
+  if(s.pattern&&s.guideUntil)busy.push([0,s.guideUntil+4]);busy.sort((a,b)=>a[0]-b[0]);
+  let talk=busy.reduce((a,[x,y])=>a+y-x,0)+(s.pattern&&s.guideUntil?-s.guideUntil*.6:0); // guided breathing is mostly quiet tones
+  // Where a new line may start: quiet after whatever was said, room to finish, and quiet before the next line or the step's end.
+  const free=[];let from=0;
+  for(const [a,b] of [...busy,[s.dur-12,s.dur]]){const st=from+(from?quiet:quiet*.6),en=a-quiet-8;if(en>st)free.push([st,en]);from=Math.max(from,b)}
+  const F=free.reduce((a,[x,y])=>a+y-x,0),n=Math.min(2+Math.floor(s.dur/240),8,Math.floor(F/(quiet+8))+(F>0?1:0));
+  const out=[];let lastEnd=-1e9;
+  for(let i=0;i<n;i++){
+    let f=Math.pow((i+.5+(Math.random()-.5)*.5)/n,.85)*F,t=null; // a little later each time, so the gaps grow as the sit deepens
+    for(const [x,y] of free){if(f<=y-x){t=x+f;break}f-=y-x}
+    if(t==null)continue;if(t<lastEnd+quiet)t=lastEnd+quiet;if(!free.some(([x,y])=>t>=x&&t<=y))continue;
+    const cat=i===0&&s.tend&&s.tend.length&&chance(.7)?"own":TEND_MIX[tendN++%TEND_MIX.length],
+      id=tendLine(cat,s)||tendLine("back",s)||tendLine("body",s);if(!id)break;
+    const len=speechSecs(["="+id]);if((talk+len)/s.dur>.25){tendUsed.delete(id);break}
+    out.push([Math.round(t),"="+id]);talk+=len;lastEnd=t+len}
+  return out}
+function tend(){if(!CLIPS)return;tendUsed=new Set();tendN=Math.floor(Math.random()*TEND_MIX.length);const ids=[];
+  segs.forEach(s=>{if(!s.tend||s.dur<45)return;const add=tendPlan(s);
+    // A step too full for anything extra: about half the time its second thought ("~" line) makes way for a check-in instead,
+    // so the breath and the body still come up in steps that are already at their quarter.
+    if(!add.length){const i=s.lines.findIndex(l=>l.opt);if(i>=0&&chance(.5)){
+      const id=tendLine(chance(.5)&&s.tend.length?"own":TEND_MIX[tendN++%TEND_MIX.length],s);if(id){s.lines[i]=[s.lines[i][0],"="+id];ids.push(id)}}return}
+    s.lines.push(...add);s.lines.sort((a,b)=>a[0]-b[0]);ids.push(...add.map(l=>l[1].slice(1)))});
+  loadClips(ids)}
 function clipText(id){const [pfx,...rest]=id.split("-"),key=rest.join("-");
   if(pfx==="common")return DATA.common[key];
   if(pfx==="bw"){const x=BW.find(b=>b.id===key.replace(/-intro$/,""));return x&&x.intro}
@@ -531,7 +576,7 @@ function showOpeningIntention(text){
   $("sitStep").textContent=text?"Intention":"Settling";
 }
 function begin(){
-  varPick={};rot={in:0,out:0};
+  varPick={};rot={in:0,out:0};segs=segs.map(s=>({...s,lines:(s.lines||[]).slice()})); // this sit's own copy: check-ins are added to it
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
@@ -547,7 +592,7 @@ function begin(){
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
   showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention||!!spoken;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(withGuidance&&prefs.voice)queueSettle(bw?[pickSettle()]:openingPlan());
+  if(withGuidance&&prefs.voice){queueSettle(bw?[pickSettle()]:openingPlan());if(!bw)tend()}
 }
 let intro=null; // the spoken intention: wait (settling) → speak → after (a few quiet seconds) → first step
 const INTRO_AT=20,INTRO_AFTER=6; // seconds into settling when the guru offers it, and the quiet after it
@@ -580,7 +625,7 @@ function tick(){
     if(segI<segs.length-1){enterSeg(segI+1)}else{finish()}return}
   // Spoken lines scheduled for this step.
   while(seg.fired<seg.lines.length&&segElapsed>=seg.lines[seg.fired][0]){
-    const [,...keys]=seg.lines[seg.fired++];speak(keys.map(k=>clipId(k)))}
+    const [,...keys]=seg.lines[seg.fired++];speak(keys.map(k=>k[0]==="="?k.slice(1):clipId(k)))}
   // Breath pacing: a tone and a soft spoken cue at each phase, until paceUntil if the step sets one.
   if(seg.pattern&&(seg.paceUntil==null||segElapsed<seg.paceUntil)){
     if(seg.paceFrom==null&&segElapsed>25)seg.paceFrom=segElapsed; // in case the introduction never reports finishing
