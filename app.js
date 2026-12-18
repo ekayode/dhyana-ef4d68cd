@@ -657,16 +657,19 @@ function easyChoose(){const [,slot,when]=easySlot(),list=[];
     if(c.startsWith("bw:")){const t=c.slice(3);BW.filter(x=>x.tags.includes(t)&&(x.level==="Beginner"||t==="energy"&&x.level==="Intermediate")).forEach(x=>list.push({bw:x.id}))}
     else if(c==="chakras"||PR[c])list.push({id:c})}
   if(!list.length)return null;
+  // Never the same as the pick on screen now, the last one shown, or the last one started, while there is anything else to offer.
+  // Those are ruled out first, across practices and breathwork, so a group with one option can't force a repeat.
+  const key=x=>x.id||"bw-"+x.bw,avoid=new Set([easyPick&&easyPick.key,localStorage.getItem("sp-easy-shown"),localStorage.getItem("sp-easy-last")].filter(Boolean));
+  const ok=list.filter(x=>!avoid.has(key(x))),cand=ok.length?ok:list.filter(x=>!easyPick||key(x)!==easyPick.key),from=cand.length?cand:list;
   // Practices and breathwork weigh the same, however many breathing exercises match.
-  const pr=list.filter(x=>x.id),bws=list.filter(x=>x.bw),key=x=>x.id||"bw-"+x.bw,last=localStorage.getItem("sp-easy-last");
-  const pool=(g=>g.filter(x=>key(x)!==last).length?g.filter(x=>key(x)!==last):g)(bws.length&&(!pr.length||Math.random()<1/(pr.length+1))?bws:pr);
+  const pr=from.filter(x=>x.id),bws=from.filter(x=>x.bw),pool=bws.length&&(!pr.length||Math.random()<1/(pr.length+1))?bws:pr;
   const x=pool[Math.floor(Math.random()*pool.length)],why=`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`;
   if(x.bw){const ex=BW.find(b=>b.id===x.bw);return {...x,key:key(x),name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
     icon:BWICON[ex.id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${BWICON[ex.id]}</svg>`:picon("breath")}}
   return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,x.id==="nidra"||x.id==="vipassana"||x.id==="signature"?15:10),c:pColor(x.id),why,icon:picon(x.id)}}
 function renderEasy(reroll){if(!DAYS.length)return;
   $("easyFeel").innerHTML=EASY_FEEL.map(([id,t,ic])=>`<button data-feel="${id}" aria-pressed="${id===easyFeel}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
-  if(reroll||!easyPick)easyPick=easyChoose();const x=easyPick;$("easy").hidden=!x;if(!x)return;
+  if(reroll||!easyPick){easyPick=easyChoose();if(easyPick)localStorage.setItem("sp-easy-shown",easyPick.key)}const x=easyPick;$("easy").hidden=!x;if(!x)return;
   $("easy").style.setProperty("--c",x.c);$("easyIc").innerHTML=x.icon;$("easyName").textContent=x.name;
   $("easyWhy").textContent=`${x.mins} min · ${x.why}`;$("easyWhen").textContent=x.bw?"Breathwork":"Guided sit";
   $("easyGo").setAttribute("aria-label",`Begin ${x.name}, ${x.mins} minutes`)}
