@@ -716,17 +716,29 @@ function easyChoose(){const [,slot,when]=easySlot(),list=[];
   const timed=available.filter(matches),from=timed.length?timed:available;
   // Practices and breathwork weigh the same, however many breathing exercises match.
   const pr=from.filter(x=>x.id),bws=from.filter(x=>x.bw),pool=bws.length&&(!pr.length||Math.random()<1/(pr.length+1))?bws:pr;
-  const x=pool[Math.floor(Math.random()*pool.length)],why=`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`;
-  if(x.bw){const ex=BW.find(b=>b.id===x.bw);return {...x,key:key(x),name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
+  const x=pool[Math.floor(Math.random()*pool.length)];return easyItem(x,`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`)}
+// Everything the card needs for a practice ({id}) or a breathing exercise ({bw}).
+function easyItem(x,why){const key=x.id?x.id:"bw-"+x.bw;
+  if(x.bw){const ex=BW.find(b=>b.id===x.bw);if(!ex)return null;return {bw:x.bw,key,name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
     icon:BWICON[ex.id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${BWICON[ex.id]}</svg>`:picon("breath")}}
-  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,easyTarget),c:pColor(x.id),why,icon:picon(x.id)}}
+  if(x.id!=="chakras"&&!PR[x.id])return null;
+  return {id:x.id,key,name:pName(x.id),mins:easyLen(x.id,easyTarget),c:pColor(x.id),why,icon:picon(x.id)}}
+// Saved picks: the bookmark on the card keeps one; the saved row below brings it back to the card, ready to begin.
+const easySaved=()=>{try{return JSON.parse(localStorage.getItem("sp-easy-saved")||"[]")}catch(e){return []}};
+function easySaveToggle(){const x=easyPick;if(!x)return;let list=easySaved();
+  list=list.some(s=>s.key===x.key)?list.filter(s=>s.key!==x.key):[{key:x.key,...(x.bw?{bw:x.bw}:{id:x.id})},...list];
+  try{localStorage.setItem("sp-easy-saved",JSON.stringify(list))}catch(e){}renderEasySaved()}
+function renderEasySaved(){const list=easySaved().map(s=>easyItem(s,"Saved")).filter(Boolean),on=!!easyPick&&list.some(s=>s.key===easyPick.key);
+  $("easySave").setAttribute("aria-pressed",on);$("easySave").setAttribute("aria-label",on?"Saved. Tap to remove":"Save this one");
+  $("easySaved").hidden=!list.length;
+  $("easySavedList").innerHTML=list.map(s=>`<button data-saved="${esc(s.key)}" style="--sc:${s.c}" aria-current="${!!easyPick&&s.key===easyPick.key}"><i aria-hidden="true">${s.icon}</i>${esc(s.name)}</button>`).join("")}
 function renderEasy(reroll){if(!DAYS.length)return;
   $("easyTimes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.mins===easyTarget)));
   $("easyFeel").innerHTML=EASY_FEEL.map(([id,t,ic])=>`<button data-feel="${id}" aria-pressed="${id===easyFeel}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
   if(reroll||!easyPick){easyPick=easyChoose();if(easyPick)localStorage.setItem("sp-easy-shown",easyPick.key)}const x=easyPick;$("easy").hidden=!x;if(!x)return;
   $("easy").style.setProperty("--c",x.c);$("easyIc").innerHTML=x.icon;$("easyName").textContent=x.name;
   $("easyWhy").textContent=`${x.mins} min · ${x.why}`;$("easyWhen").textContent=x.bw?"Breathwork":prefs.mode==="silent"?"Meditation":"Guided sit";
-  $("easyGo").setAttribute("aria-label",`Begin ${x.name}, ${x.mins} minutes`)}
+  $("easyGo").setAttribute("aria-label",`Begin ${x.name}, ${x.mins} minutes`);renderEasySaved()}
 // Starts the pick straight away. A practice runs at the nearest length it offers to the pick's minutes;
 // the length you normally choose for that practice is left as it was.
 function easyStart(){const x=easyPick;if(!x)return;localStorage.setItem("sp-easy-last",x.key);easyPick=null;
@@ -742,6 +754,9 @@ $("studioBreath").onclick=()=>go("breath");
 $("studioStillness").onclick=()=>{document.querySelector("#pHome .hero").scrollIntoView({behavior:"smooth",block:"start"})};
 $("studioProgress").onclick=()=>go("calendar");
 $("easyGo").onclick=easyStart;
+$("easySave").onclick=easySaveToggle;
+$("easySavedList").onclick=e=>{const b=e.target.closest("[data-saved]");if(!b)return;const s=easySaved().find(x=>x.key===b.dataset.saved);
+  const x=s&&easyItem(s,"Saved");if(!x)return;easyPick=x;renderEasy()};
 /* ---------- breathwork: one breathing exercise as the whole sit ---------- */
 const BW_C={Relaxing:"#3b7dd8",Balancing:"#12a08f",Energizing:"#ee7a1f",Deepening:"#7a5ae0"};
 const BW_GOALS=[["all","All",""],

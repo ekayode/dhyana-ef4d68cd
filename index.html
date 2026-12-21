@@ -46,9 +46,12 @@
     <div class="cats easyFeel" id="easyFeel" role="group" aria-label="How are you feeling?"></div>
     <div class="easyPick">
       <div class="easyRec"><i class="easyIc" id="easyIc" aria-hidden="true"></i><span class="easyTxt"><b id="easyName"></b><small id="easyWhy"></small></span></div>
+      <div class="easySide">
       <button class="easyShuffle" id="easyShuffle" aria-label="Pick something else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.200.8 4.300 2.400l2.400 3.200c1.100 1.600 2.300 2.400 4.300 2.400H21M3 17h3.500c1.400 0 2.400-.4 3.300-1.200M14.200 8.200C15 7.400 16 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+      <button class="easyShuffle easySave" id="easySave" aria-pressed="false" aria-label="Save this one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1z"/></svg></button></div>
     </div>
     <button class="easyGo" id="easyGo">Begin practice <span aria-hidden="true">→</span></button>
+    <div class="easySaved" id="easySaved" hidden><span class="label">Saved</span><div class="cats" id="easySavedList"></div></div>
   </section>
   <div class="studioShortcuts" aria-label="Explore your practice">
     <button id="studioBreath"><span>Breath</span><span aria-hidden="true">›</span></button>
