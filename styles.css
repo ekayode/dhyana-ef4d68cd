@@ -730,11 +730,14 @@ body[data-page="breath"]{background:var(--page)}
   --line:#473b2b;--paper:#201b15;--page:#151310;--mailbg:#191610;
   --studio-gold:#d3ae70;--studio-gold-strong:#e1b977;
 }
-.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap;letter-spacing:0}
-.studioWordmark i,#splash .word i{font-family:Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:-.06em}
-.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.37em;letter-spacing:.12em;font-weight:500}
-.studioWordmark{font-size:clamp(23px,6vw,30px);justify-self:start}
-#splash .word{font-size:clamp(35px,12vw,61px)}
+/* Sister-brand wordmark: a high-contrast, flowing italic with upright tracked capitals.
+   The tiny local type subset keeps the wordmark consistent on iOS and offline. */
+@font-face{font-family:"Dhyana Wordmark";src:url("images/brand/dhyana-wordmark.woff") format("woff");font-style:italic;font-weight:400;font-display:swap}
+.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:.24em;white-space:nowrap;letter-spacing:0}
+.studioWordmark i,#splash .word i{font-family:"Dhyana Wordmark",Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:-.025em;line-height:1.05}
+.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.44em;letter-spacing:.13em;font-weight:500;line-height:1.1}
+.studioWordmark{font-size:clamp(28px,8.2vw,36px);justify-self:start}
+#splash .word{font-size:clamp(38px,12vw,64px)}
 #pHome{gap:15px}
 #pHome .homeTop{gap:8px;grid-template-columns:auto minmax(0,1fr) auto}
 #pHome .homeTop .flat{width:34px;height:36px;background:transparent;border:none}
@@ -781,4 +784,11 @@ body[data-page="breath"]{background:var(--page)}
 #pHome .hero{scroll-margin-top:18px}
 :root[data-theme="dark"] .tabs{background:#181510;border-color:var(--line)}
 :root[data-theme="dark"] .tabs button[aria-current="page"]{color:#e1b977}
-@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:21px;gap:4px}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
+@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:clamp(25px,8vw,30px);gap:.19em}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
+/* Fit around the live karma balance, including its longer level names. */
+@media(max-width:350px){.studioWordmark{font-size:22px;gap:4px}}
+@supports (container-type:inline-size){
+  #pHome .studioWordmark{container-type:inline-size;justify-self:stretch;gap:5px}
+  #pHome .studioWordmark i{font-size:min(36px,19.5cqi)}
+  #pHome .studioWordmark>span{font-size:min(15.84px,8.58cqi)}
+}
