@@ -720,3 +720,65 @@ body[data-page="breath"]{background:var(--page)}
 .easyShuffle{appearance:none;cursor:pointer;flex:none;width:46px;border:1px solid var(--line);border-radius:18px;background:var(--sunk);color:var(--fg);display:grid;place-items:center}
 .easyShuffle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.easyGo{transition:none}}
+
+
+/* dhyana STUDIOS — warm charcoal, antique gold and the concentric light motif.
+   Existing meditation controls, chakra colours and light/auto modes remain available. */
+:root{--studio-gold:#b78c51;--studio-gold-strong:#9b713c}
+:root[data-theme="dark"]{
+  --bg:#151310;--surface:#201b15;--sunk:#282019;--fg:#f4ebe0;--muted:#c1b3a0;
+  --line:#473b2b;--paper:#201b15;--page:#151310;--mailbg:#191610;
+  --studio-gold:#d3ae70;--studio-gold-strong:#e1b977;
+}
+.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap;letter-spacing:0}
+.studioWordmark i,#splash .word i{font-family:Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:-.06em}
+.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.37em;letter-spacing:.12em;font-weight:500}
+.studioWordmark{font-size:clamp(23px,6vw,30px);justify-self:start}
+#splash .word{font-size:clamp(35px,12vw,61px)}
+#pHome{gap:15px}
+#pHome .homeTop{gap:8px;grid-template-columns:auto minmax(0,1fr) auto}
+#pHome .homeTop .flat{width:34px;height:36px;background:transparent;border:none}
+#pHome .homeRight{gap:6px}
+#pHome .homeRight .karmaBtn{padding:5px 8px;font-size:11px}
+#pHome .homeRight .karmaBtn .kLvl{font-size:11px}
+#pHome .avatar{width:30px;height:30px}
+#pHome .greet{font-size:clamp(27px,7.6vw,40px);font-family:var(--display);letter-spacing:-.025em;line-height:1.12;margin:9px 0 0;text-align:left}
+.studioOrbit{position:relative;display:grid;place-items:center;width:min(164px,45vw);aspect-ratio:1;margin:-1px auto 0;
+  background:radial-gradient(circle,rgba(202,145,63,.50) 0%,rgba(139,91,29,.28) 16%,rgba(124,80,27,.08) 43%,transparent 69%);border-radius:50%}
+.studioOrbit i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--studio-gold);opacity:.48;pointer-events:none}
+.studioOrbit i:nth-child(2){inset:12%;opacity:.40}
+.studioOrbit i:nth-child(3){inset:24%;opacity:.32}
+:root[data-theme="light"] .studioOrbit{background:radial-gradient(circle,#f1d9af,transparent 68%)}
+#pHome .easy{margin:0;padding:13px;gap:9px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
+#pHome .easyHead h2{font-size:24px;font-weight:400}
+#pHome .easyHead small{font-size:11px}
+.easyIntro{margin:-5px 0 1px;font-size:13px;line-height:1.4;color:var(--muted)}
+.studioTimes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.studioTimes button{min-height:38px;border-radius:999px;border:1px solid var(--studio-gold);background:transparent;color:var(--fg);font-size:13px;cursor:pointer}
+.studioTimes button[aria-pressed="true"]{background:linear-gradient(180deg,#d9b77e,#ad8248);color:#20170d;border-color:transparent;font-weight:600}
+#pHome .easyFeel{margin:0 -13px;padding:0 13px;gap:6px}
+#pHome .easyFeel button{font-size:11px;border:1px solid var(--line);padding:5px 9px;min-height:31px;border-radius:10px}
+#pHome .easyFeel button[aria-pressed="true"]{background:var(--sunk);color:var(--studio-gold-strong);border-color:var(--studio-gold)}
+#pHome .easyPick{display:flex;gap:8px;align-items:center}
+.easyRec{min-width:0;flex:1;display:flex;gap:8px;align-items:center}
+#pHome .easyIc{width:30px;height:30px;color:var(--studio-gold);background:var(--sunk);border:1px solid var(--line);border-radius:10px}
+#pHome .easyIc svg{width:20px;height:20px}
+#pHome .easyTxt b{font-size:15px;color:var(--fg)}
+#pHome .easyTxt small{font-size:11px;color:var(--muted)}
+#pHome .easyShuffle{width:39px;height:39px;border-radius:12px;flex:none}
+#pHome .easyGo{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px;color:#23190d;font-size:15px;font-weight:600;border-radius:11px;padding:8px 12px;background:linear-gradient(180deg,#d9b77e,#ac8147);box-shadow:none}
+.studioShortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.studioShortcuts button{height:76px;padding:12px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-radius:12px;border:1px solid var(--line);color:#f4ebe0;font-family:var(--display);font-size:19px;text-align:left;cursor:pointer;
+  background:linear-gradient(15deg,#101812 15%,#23362a 62%,#3b513a)}
+.studioShortcuts button:nth-child(2){background:linear-gradient(15deg,#21180e 15%,#654824 65%,#ad874e)}
+.studioShortcuts button span:last-child{font-family:var(--body);font-size:23px;line-height:1}
+.studioWeek{display:flex;gap:12px;width:100%;align-items:center;justify-content:space-between;text-align:left;background:transparent;border:0;padding:0 4px 3px;cursor:pointer}
+.studioWeek>span:first-child{display:flex;flex-direction:column;gap:0;min-width:0}
+.studioWeek b{font-family:var(--display);font-size:16px;font-weight:400}
+.studioWeek small{font-size:12px;color:var(--muted)}
+.studioWeekTrack{width:38%;height:5px;border-radius:999px;background:var(--line);overflow:hidden}
+.studioWeekTrack i{height:100%;display:block;width:0;border-radius:inherit;background:var(--studio-gold)}
+#pHome .hero{scroll-margin-top:18px}
+:root[data-theme="dark"] .tabs{background:#181510;border-color:var(--line)}
+:root[data-theme="dark"] .tabs button[aria-current="page"]{color:#e1b977}
+@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:21px;gap:4px}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}

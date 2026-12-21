@@ -142,6 +142,10 @@ function readCount(){return (histLoad()[dateKey()]||[]).length}
 // Days with a sit this week, Monday to today.
 function weekDays(h=histLoad()){const d=new Date(),back=(d.getDay()+6)%7;let n=0;for(let i=0;i<=back;i++){const x=new Date(d);x.setDate(d.getDate()-i);if(h[keyOf(x)])n++}return n}
 function showCount(){const h=histLoad(),st=streak(h),wk=weekDays(h),parts=[];
+  const now=new Date();const weekStart=new Date(now);weekStart.setDate(now.getDate()-(now.getDay()+6)%7);
+  let sessions=0;for(let d=new Date(weekStart);d<=now;d.setDate(d.getDate()+1))sessions+=(h[keyOf(d)]||[]).length;
+  $("studioWeekCount").textContent=`${sessions} session${sessions===1?"":"s"} this week`;
+  $("studioWeekFill").style.width=`${Math.min(100,wk/(prefs.goal||7)*100)}%`;
   if(st>1)parts.push(`${st}-day streak`);if(prefs.goal)parts.push(`${Math.min(wk,prefs.goal)} of ${prefs.goal} this week`);
   else if(readCount())parts.push(`${readCount()} today`);
   $("count").textContent=parts.join(" · ");
@@ -690,33 +694,38 @@ const EASY={
   focus:{morning:["trataka","kriya","bw:focus"],midday:["kriya","trataka","sohum","bw:focus"],afternoon:["kriya","sohum","bw:focus"],evening:["kriya","vipassana","bw:focus"],night:["vipassana","bw:sleep"]},
   heart:{morning:["metta","bw:balance"],midday:["metta","bw:calm"],afternoon:["metta","signature","bw:calm"],evening:["metta","signature","nidra","bw:calm"],night:["nidra","metta","bw:sleep"]},
   sleep:{morning:["nidra","bw:sleep"],midday:["nidra","bw:sleep"],afternoon:["nidra","bw:sleep"],evening:["nidra","vipassana","bw:sleep"],night:["nidra","vipassana","bw:sleep"]}};
-let easyFeel="any",easyPick=null;
+let easyFeel="any",easyPick=null,easyTarget=10;
 // The length a practice will really run for: the target if its steps can stretch or shrink to it, else its own length.
 function easyLen(id,target){const p=PR[id],d=DAYS[todayIdx],silent=prefs.mode==="silent"&&(p?p.silent:true),
   list=p?(silent?p.silent:p.guided):(silent?SILENT(d):SEGS(d));
   const def=list.reduce((a,s)=>a+s.dur,0);return Math.abs(target*60-def)>=90&&fitDurs(list,target*60)?target:Math.round(def/60)}
 const easySlot=()=>{const h=new Date().getHours();return EASY_SLOTS.find(s=>h<s[0])};
-// A short sit: about 10 minutes, a little longer for Yoga Nidra and the body scan, 5 for breathing exercises.
+// Recommend a sit close to the selected duration; beginner breathwork stays at five minutes or its lower limit.
 function easyChoose(){const [,slot,when]=easySlot(),list=[];
   for(const c of EASY[easyFeel][slot]){
     if(c.startsWith("bw:")){const t=c.slice(3);BW.filter(x=>x.tags.includes(t)&&(x.level==="Beginner"||t==="energy"&&x.level==="Intermediate")).forEach(x=>list.push({bw:x.id}))}
     else if(c==="chakras"||PR[c])list.push({id:c})}
   if(!list.length)return null;
+  // Keep recommendations contextual. Prefer the chosen duration when a safe, existing practice supports it.
+  // Breathwork remains capped at its original short recommendation, not extended by the duration picker.
+  const matches=x=>x.bw?easyTarget===Math.min(5,BW.find(b=>b.id===x.bw).max||30):easyLen(x.id,easyTarget)===easyTarget;
   // Never the same as the pick on screen now, the last one shown, or the last one started, while there is anything else to offer.
   // Those are ruled out first, across practices and breathwork, so a group with one option can't force a repeat.
   const key=x=>x.id||"bw-"+x.bw,avoid=new Set([easyPick&&easyPick.key,localStorage.getItem("sp-easy-shown"),localStorage.getItem("sp-easy-last")].filter(Boolean));
-  const ok=list.filter(x=>!avoid.has(key(x))),cand=ok.length?ok:list.filter(x=>!easyPick||key(x)!==easyPick.key),from=cand.length?cand:list;
+  const ok=list.filter(x=>!avoid.has(key(x))),cand=ok.length?ok:list.filter(x=>!easyPick||key(x)!==easyPick.key),available=cand.length?cand:list;
+  const timed=available.filter(matches),from=timed.length?timed:available;
   // Practices and breathwork weigh the same, however many breathing exercises match.
   const pr=from.filter(x=>x.id),bws=from.filter(x=>x.bw),pool=bws.length&&(!pr.length||Math.random()<1/(pr.length+1))?bws:pr;
   const x=pool[Math.floor(Math.random()*pool.length)],why=`${EASY_FEEL.find(f=>f[0]===easyFeel)[3]} ${when}`;
   if(x.bw){const ex=BW.find(b=>b.id===x.bw);return {...x,key:key(x),name:ex.name,mins:Math.min(5,ex.max||30),c:BW_C[ex.group],why,
     icon:BWICON[ex.id]?`<svg viewBox="0 0 32 32" aria-hidden="true">${BWICON[ex.id]}</svg>`:picon("breath")}}
-  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,x.id==="nidra"||x.id==="vipassana"||x.id==="signature"?15:10),c:pColor(x.id),why,icon:picon(x.id)}}
+  return {...x,key:key(x),name:pName(x.id),mins:easyLen(x.id,easyTarget),c:pColor(x.id),why,icon:picon(x.id)}}
 function renderEasy(reroll){if(!DAYS.length)return;
+  $("easyTimes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.mins===easyTarget)));
   $("easyFeel").innerHTML=EASY_FEEL.map(([id,t,ic])=>`<button data-feel="${id}" aria-pressed="${id===easyFeel}">${ic?`<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`:""}${t}</button>`).join("");
   if(reroll||!easyPick){easyPick=easyChoose();if(easyPick)localStorage.setItem("sp-easy-shown",easyPick.key)}const x=easyPick;$("easy").hidden=!x;if(!x)return;
   $("easy").style.setProperty("--c",x.c);$("easyIc").innerHTML=x.icon;$("easyName").textContent=x.name;
-  $("easyWhy").textContent=`${x.mins} min · ${x.why}`;$("easyWhen").textContent=x.bw?"Breathwork":"Guided sit";
+  $("easyWhy").textContent=`${x.mins} min · ${x.why}`;$("easyWhen").textContent=x.bw?"Breathwork":prefs.mode==="silent"?"Meditation":"Guided sit";
   $("easyGo").setAttribute("aria-label",`Begin ${x.name}, ${x.mins} minutes`)}
 // Starts the pick straight away. A practice runs at the nearest length it offers to the pick's minutes;
 // the length you normally choose for that practice is left as it was.
@@ -728,6 +737,10 @@ function easyStart(){const x=easyPick;if(!x)return;localStorage.setItem("sp-easy
   prefs.time[x.id]=near;render();if(had==null)delete prefs.time[x.id];else prefs.time[x.id]=had;begin()}
 $("easyFeel").onclick=e=>{const b=e.target.closest("[data-feel]");if(!b)return;easyFeel=b.dataset.feel;renderEasy(true)};
 $("easyShuffle").onclick=()=>renderEasy(true);
+$("easyTimes").onclick=e=>{const b=e.target.closest("[data-mins]");if(!b)return;easyTarget=+b.dataset.mins;renderEasy(true)};
+$("studioBreath").onclick=()=>go("breath");
+$("studioStillness").onclick=()=>{document.querySelector("#pHome .hero").scrollIntoView({behavior:"smooth",block:"start"})};
+$("studioProgress").onclick=()=>go("calendar");
 $("easyGo").onclick=easyStart;
 /* ---------- breathwork: one breathing exercise as the whole sit ---------- */
 const BW_C={Relaxing:"#3b7dd8",Balancing:"#12a08f",Energizing:"#ee7a1f",Deepening:"#7a5ae0"};

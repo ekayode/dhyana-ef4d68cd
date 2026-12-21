@@ -1,4 +1,4 @@
-# Dhyana
+# dhyana STUDIOS
 
 A daily meditation app, installable from the home screen. (It began as "Seven Pools".) Practices: The Rising (`signature`, the signature sit: up through all seven chakras, root to crown, in one sit), the seven chakras (one pool per weekday, from Aang's seven chakras with Guru Pathik), Yoga Nidra, Mindful meditation (id `kriya`, following Isha Kriya), Metta, a Vipassana-style body scan, So Hum and Trataka. Each practice has its own cycle (for example 90 days of Mindful meditation) and tracks the days you've sat. Every sit earns karma points (more for streaks, weekly goals and trying new practices) and counts toward 25 badges for streaks, months of practice, totals and exploring. Both are worked out from the sit history each time, so they match the calendar; the rules are `KARMA`, `LEVELS` and `BADGES` in `app.js`.
 
@@ -7,7 +7,7 @@ A daily meditation app, installable from the home screen. (It began as "Seven Po
 - `content/days.json`: the seven chakras (days, breaths, questions, seals).
 - `content/daily.json`: the Today tab's quotes and intentions, one per day in a fixed rotation. Add or edit entries freely.
 - `content/practices.json` and `content/practices/<id>.json`: every other practice. Each file holds its facts, cycles, the steps for Guided and No guidance, and every spoken line. An optional `pace` (`pause`, `stretch`, `gap`, `slower`) slows a practice's delivery: the app lengthens the pauses inside each recording as it loads and spaces lines evenly; Yoga Nidra uses it. Steps marked `flex` stretch or shrink when someone picks a different time (5 min to 2 hours); the rest keep their length. A new practice is a new file plus its id in `practices.json` and in `PRACTICES` in `sw.js`.
-- Easy start (top of Home): tap a feeling or "Surprise me" and the app picks a short sit (about 10 min, 5 for breathwork) for the time of day, never the same pick twice in a row. The choices are `EASY` in `app.js`, by feeling and part of the day.
+- Easy start (top of Home): choose a preferred 5, 10, or 20 minutes, then tap a feeling or "Surprise me". The app picks a suitable sit for the time of day and displays its actual length; breathwork stays at 5 minutes or its lower limit, and the app avoids repeating the most recent pick where alternatives exist. The choices are `EASY` in `app.js`, by feeling and part of the day.
 - `app.js`: screens, session timing, bells, breath tones and voice cues. The guided opening uses the current day’s intention from `content/daily.json` and the device’s speech voice.
 - `images/studio.jpg`: crop of Dhyana’s Sound room mood study.
 - `styles.css`, `index.html`: layout.

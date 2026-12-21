@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Dhyana</title>
+<title>dhyana STUDIOS</title>
 <meta name="description" content="Daily meditation: the seven chakras, Yoga Nidra, mindful meditation, metta, body scan, So Hum and candle gazing.">
 <meta name="theme-color" content="#11100f" id="themeColor">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Dhyana">
+<meta name="apple-mobile-web-app-title" content="dhyana Studios">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,31 +21,40 @@
 <body data-page="home">
 
 <!-- Opening screen: fades out once the app has loaded -->
-<div id="splash" aria-hidden="true"><span class="word">dhyana</span></div>
+<div id="splash" aria-hidden="true"><span class="word"><i>dhyana</i><span>STUDIOS</span></span></div>
 
 <!-- Home: greeting, today's practice, and every practice as a tile -->
 <main class="wrap page" id="pHome">
   <header class="homeTop">
     <button class="iconbtn flat" id="menuBtn" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
-    <span class="studioWordmark">dhyana</span>
+    <span class="studioWordmark"><i>dhyana</i><span>STUDIOS</span></span>
     <div class="homeRight">
       <button class="karmaBtn" id="karmaBtn" aria-label="Karma points"><span class="kLvl"><i aria-hidden="true">✦</i><span id="karmaLvl">Seeker</span></span><b id="karmaPts">0</b></button>
       <button class="avatar" id="avatar" aria-label="Open profile menu"></button>
     </div>
   </header>
 
-  <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span>.</h1>
+  <h1 class="greet"><span id="hello">Welcome</span><span id="helloName"></span></h1>
+
+  <div class="studioOrbit" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <!-- Easy start: pick a feeling (or not) and the app chooses a sit for the time of day -->
   <section class="easy" id="easy" aria-labelledby="easyTitle">
-    <div class="easyHead"><span class="label" id="easyTitle">Easy start</span><small id="easyWhen"></small></div>
+    <div class="easyHead"><h2 id="easyTitle">Easy Start</h2><small id="easyWhen"></small></div>
+    <p class="easyIntro">A simple, guided practice to ground and reset.</p>
+    <div class="studioTimes" id="easyTimes" role="group" aria-label="Preferred practice length"><button data-mins="5" aria-pressed="false">5 min</button><button data-mins="10" aria-pressed="true">10 min</button><button data-mins="20" aria-pressed="false">20 min</button></div>
     <div class="cats easyFeel" id="easyFeel" role="group" aria-label="How are you feeling?"></div>
     <div class="easyPick">
-      <button class="easyGo" id="easyGo"><i class="easyIc" id="easyIc" aria-hidden="true"></i><span class="easyTxt"><b id="easyName"></b><small id="easyWhy"></small></span><span class="easyPlay" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></span></button>
+      <div class="easyRec"><i class="easyIc" id="easyIc" aria-hidden="true"></i><span class="easyTxt"><b id="easyName"></b><small id="easyWhy"></small></span></div>
       <button class="easyShuffle" id="easyShuffle" aria-label="Pick something else"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.200.8 4.300 2.400l2.400 3.200c1.100 1.600 2.300 2.400 4.300 2.400H21M3 17h3.500c1.400 0 2.400-.4 3.300-1.200M14.200 8.200C15 7.400 16 7 17.500 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
     </div>
+    <button class="easyGo" id="easyGo">Begin practice <span aria-hidden="true">→</span></button>
   </section>
-
+  <div class="studioShortcuts" aria-label="Explore your practice">
+    <button id="studioBreath"><span>Breath</span><span aria-hidden="true">›</span></button>
+    <button id="studioStillness"><span>Stillness</span><span aria-hidden="true">›</span></button>
+  </div>
+  <button class="studioWeek" id="studioProgress" aria-label="View practice progress"><span><b>Your practice</b><small id="studioWeekCount">0 sessions this week</small></span><span class="studioWeekTrack" aria-hidden="true"><i id="studioWeekFill"></i></span></button>
 
   <section class="hero" aria-labelledby="poolTitle">
     <div class="heroBar"><span class="pill" id="poolEyebrow"></span><label class="sel" id="modeRow"><span class="vh">Guidance</span><select id="modeSel"><option value="guided">Guided</option><option value="silent">No guidance</option></select></label></div>
@@ -235,7 +244,7 @@
 
 <!-- Settings: defaults for every practice -->
 <main class="wrap page" id="pSettings" hidden>
-  <div class="install" id="install"><b>Add Dhyana to your home screen.</b> In Safari, tap Share, then Add to Home Screen.</div>
+  <div class="install" id="install"><b>Add dhyana Studios to your home screen.</b> In Safari, tap Share, then Add to Home Screen.</div>
   <header class="top"><div><p class="hello">Defaults for every practice</p><h1>Settings</h1></div></header>
 
   <section class="card group">
@@ -309,10 +318,10 @@
 
 <nav class="tabs" aria-label="Sections">
   <button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-6 8 6v8H4zM10 19v-5h4v5"/></svg><span>Home</span></button>
-  <button data-go="breath"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3M3.5 17c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3"/></svg><span>Breathe</span></button>
+  <button data-go="breath"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3M3.5 17c2.6 0 3.1-3 5.6-3s3.2 3 5.7 3 3-3 5.7-3"/></svg><span>Breath</span></button>
   <button data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2"/></svg><span>Today</span></button>
-  <button data-go="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10.5h16m-11 4.5h2"/></svg><span>Calendar</span></button>
-  <button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/></svg><span>Settings</span></button>
+  <button data-go="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10.5h16m-11 4.5h2"/></svg><span>Progress</span></button>
+  <button data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/></svg><span>Profile</span></button>
 </nav>
 
 <div id="sit" hidden>
