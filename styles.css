@@ -757,12 +757,14 @@ body[data-page="breath"]{background:var(--page)}
 #pHome .homeRight .karmaBtn .kLvl{font-size:11px}
 #pHome .avatar{width:30px;height:30px}
 #pHome .greet{font-size:clamp(27px,7.6vw,40px);font-family:var(--display);letter-spacing:-.025em;line-height:1.12;margin:9px 0 0;text-align:left}
-.studioOrbit{position:relative;display:grid;place-items:center;width:min(164px,45vw);aspect-ratio:1;margin:-1px auto 0;
-  background:radial-gradient(circle,rgba(202,145,63,.50) 0%,rgba(139,91,29,.28) 16%,rgba(124,80,27,.08) 43%,transparent 69%);border-radius:50%}
-.studioOrbit i{position:absolute;inset:0;border-radius:50%;border:1px solid var(--studio-gold);opacity:.48;pointer-events:none}
-.studioOrbit i:nth-child(2){inset:12%;opacity:.40}
-.studioOrbit i:nth-child(3){inset:24%;opacity:.32}
-:root[data-theme="light"] .studioOrbit{background:radial-gradient(circle,#f1d9af,transparent 68%)}
+/* Original dhyana Five Koshas mark, from the Layers of Self brand artwork.
+   The original copper lines and amber core are preserved. */
+.studioOrbit{position:relative;display:grid;place-items:center;width:min(185px,48vw);aspect-ratio:1;margin:0 auto 1px}
+.studioOrbit img{display:block;width:100%;height:100%;object-fit:contain;border-radius:50%}
+:root:not([data-theme="light"]) .studioOrbit img{mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(ellipse closest-side,#000 91%,transparent 100%);
+  mask-image:radial-gradient(ellipse closest-side,#000 91%,transparent 100%)}
+:root[data-theme="light"] .studioOrbit img{box-shadow:0 3px 12px #6a432419}
 #pHome .easy{margin:0;padding:13px;gap:9px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:none}
 #pHome .easyHead h2{font-size:24px;font-weight:400}
 #pHome .easyHead small{font-size:11px}
@@ -800,10 +802,25 @@ body[data-page="breath"]{background:var(--page)}
    and avatar never have to compete with the wordmark at small phone widths. */
 @supports (container-type:inline-size){
   #pHome .studioWordmark{container-type:inline-size;justify-self:stretch;gap:4px}
-  #pHome .studioWordmark i{font-size:min(30px,18.3cqi)}
-  #pHome .studioWordmark>span{font-size:min(12.9px,7.86cqi)}
+  #pHome .studioWordmark i{font-size:min(34px,19.1cqi)}
+  #pHome .studioWordmark>span{font-size:min(13.8px,7.9cqi)}
 }
 @media(max-width:340px){
   #pHome .homeTop{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
   #pHome .homeRight .karmaBtn .kLvl{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* Give the House-style wordmark room to breathe on compact home screens.
+   Keep the full karma level and balance, but arrange them vertically. */
+@media(max-width:420px){
+  #pHome .homeTop{gap:6px}
+  #pHome .homeRight .karmaBtn{flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 9px;min-height:36px;line-height:1.15;border-radius:12px}
+  #pHome .homeRight .karmaBtn b{border-left:0;padding-left:0;font-size:11px;line-height:1.15}
+  #pHome .homeRight .karmaBtn .kLvl{max-width:83px}
+  #pHome .homeRight .karmaBtn .kLvl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+@media(max-width:340px){
+  #pHome .studioWordmark{flex-direction:column;align-items:flex-start;gap:0}
+  #pHome .studioWordmark i{font-size:25px}
+  #pHome .studioWordmark>span{font-size:10px;letter-spacing:.145em}
 }
