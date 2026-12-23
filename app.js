@@ -334,7 +334,7 @@ function render(){
     pday=null;const d=DAYS[cur];document.documentElement.style.setProperty("--chakra",d.c);renderDays();
     $("poolEyebrow").textContent=`${cur===todayIdx?"Today · ":""}${d.short}`;
     $("poolTitle").innerHTML=`The <em>${d.el}</em> pool`;$("heroSub").textContent=`${d.skt} · ${d.where}`;
-    facts([["Where",d.where],["Deals with",d.deals],["Blocked by",d.block],["Silent sound",d.bija]]);
+    facts([["Where",d.where],["Deals with",d.deals],["Blocked by",d.block],["Picture",d.see]]);
     $("release").textContent=d.release;
     $("teach").innerHTML=`<b>If you teach this</b>${d.teach}`;
     rawFull=SEGS(d);rawQuiet=SILENT(d);lede=LEDE;

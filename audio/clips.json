@@ -624,8 +624,13 @@
   },
   "mon-pool": {
    "file": "mon-pool.mp3",
-   "hash": "d62a9fdd829d",
-   "dur": 6.92
+   "hash": "f308301c5b38",
+   "dur": 8.36
+  },
+  "mon-pool__2": {
+   "file": "mon-pool__2.mp3",
+   "hash": "8314944c0833",
+   "dur": 8.28
   },
   "mon-ask": {
    "file": "mon-ask.mp3",
@@ -679,8 +684,13 @@
   },
   "tue-pool": {
    "file": "tue-pool.mp3",
-   "hash": "3acf1bb5898a",
-   "dur": 6.61
+   "hash": "506079dd97fc",
+   "dur": 7.81
+  },
+  "tue-pool__2": {
+   "file": "tue-pool__2.mp3",
+   "hash": "a6f6cc611f08",
+   "dur": 7.39
   },
   "tue-ask": {
    "file": "tue-ask.mp3",
@@ -734,8 +744,13 @@
   },
   "wed-pool": {
    "file": "wed-pool.mp3",
-   "hash": "b372f43d7c86",
-   "dur": 6.43
+   "hash": "a43f81eca317",
+   "dur": 7.97
+  },
+  "wed-pool__2": {
+   "file": "wed-pool__2.mp3",
+   "hash": "e93576ca9fad",
+   "dur": 7.63
   },
   "wed-ask": {
    "file": "wed-ask.mp3",
@@ -769,8 +784,13 @@
   },
   "thu-pool": {
    "file": "thu-pool.mp3",
-   "hash": "dc28b0720099",
-   "dur": 6.35
+   "hash": "e4be923f7ce9",
+   "dur": 6.84
+  },
+  "thu-pool__2": {
+   "file": "thu-pool__2.mp3",
+   "hash": "d312ab27f681",
+   "dur": 7
   },
   "thu-ask": {
    "file": "thu-ask.mp3",
@@ -804,8 +824,13 @@
   },
   "fri-pool": {
    "file": "fri-pool.mp3",
-   "hash": "93543707f5dd",
-   "dur": 6.11
+   "hash": "e3ed014e79d3",
+   "dur": 7.31
+  },
+  "fri-pool__2": {
+   "file": "fri-pool__2.mp3",
+   "hash": "002945c6a0ea",
+   "dur": 8.75
   },
   "fri-ask": {
    "file": "fri-ask.mp3",
@@ -839,8 +864,13 @@
   },
   "sat-pool": {
    "file": "sat-pool.mp3",
-   "hash": "db60503d5e89",
-   "dur": 6.92
+   "hash": "374f7154c0de",
+   "dur": 8.12
+  },
+  "sat-pool__2": {
+   "file": "sat-pool__2.mp3",
+   "hash": "204f6c8a288d",
+   "dur": 7.63
   },
   "sat-ask": {
    "file": "sat-ask.mp3",
@@ -879,8 +909,13 @@
   },
   "sun-pool": {
    "file": "sun-pool.mp3",
-   "hash": "032133c6546f",
-   "dur": 7.39
+   "hash": "068093062055",
+   "dur": 7.81
+  },
+  "sun-pool__2": {
+   "file": "sun-pool__2.mp3",
+   "hash": "e3dc4a817832",
+   "dur": 7.71
   },
   "sun-ask": {
    "file": "sun-ask.mp3",
@@ -934,68 +969,68 @@
   },
   "signature-root": {
    "file": "signature-root.mp3",
-   "hash": "531f485c7f3e",
-   "dur": 14.76
+   "hash": "3ef041061741",
+   "dur": 17.32
   },
   "signature-root_2": {
    "file": "signature-root_2.mp3",
-   "hash": "e840531f658c",
-   "dur": 7.39
+   "hash": "c54053451ba3",
+   "dur": 9.87
   },
   "signature-sacral": {
    "file": "signature-sacral.mp3",
-   "hash": "9e113ffe1a7a",
-   "dur": 15.73
+   "hash": "b712391c1b3d",
+   "dur": 17.01
   },
   "signature-sacral_2": {
    "file": "signature-sacral_2.mp3",
-   "hash": "cb0cda85680c",
-   "dur": 6.92
+   "hash": "caeaebc441db",
+   "dur": 6.19
   },
   "signature-solar": {
    "file": "signature-solar.mp3",
-   "hash": "d16939ea13f1",
-   "dur": 15.49
+   "hash": "2b005530446e",
+   "dur": 16.93
   },
   "signature-solar_2": {
    "file": "signature-solar_2.mp3",
-   "hash": "9ef03521fe33",
-   "dur": 6.03
+   "hash": "230e4267ac24",
+   "dur": 4.68
   },
   "signature-heart": {
    "file": "signature-heart.mp3",
-   "hash": "2759aa70c40c",
-   "dur": 19.15
+   "hash": "745b73730ca6",
+   "dur": 22.67
   },
   "signature-heart_2": {
    "file": "signature-heart_2.mp3",
-   "hash": "3f5e0866687b",
-   "dur": 6.43
+   "hash": "2191ecb13f6a",
+   "dur": 5.56
   },
   "signature-throat": {
    "file": "signature-throat.mp3",
-   "hash": "0a0aca23c424",
-   "dur": 17.16
+   "hash": "0a9faf7da90e",
+   "dur": 17.87
   },
   "signature-throat_2": {
    "file": "signature-throat_2.mp3",
-   "hash": "f92a890d8428",
-   "dur": 6.92
+   "hash": "942597224ce9",
+   "dur": 5.96
   },
   "signature-brow": {
    "file": "signature-brow.mp3",
-   "hash": "5c9ec81266e8",
-   "dur": 17.48
+   "hash": "387240e2978a",
+   "dur": 19.07
   },
   "signature-brow_2": {
    "file": "signature-brow_2.mp3",
-   "hash": "ec40fb8547e2",
-   "dur": 6.43
+   "hash": "75d21c89f42a",
+   "dur": 4.99
   },
   "signature-crown": {
    "file": "signature-crown.mp3",
-   "hash": "bca9da0b50b0",
-   "dur": 14.68
+   "hash": "4c316ba1e97a",
+   "dur": 14.99
   },
   "signature-crown_2": {
    "file": "signature-crown_2.mp3",
@@ -1049,68 +1084,68 @@
   },
   "signature-root__2": {
    "file": "signature-root__2.mp3",
-   "hash": "05da8ba00365",
-   "dur": 17.32
+   "hash": "6c10f0d3453d",
+   "dur": 16.43
   },
   "signature-sacral__2": {
    "file": "signature-sacral__2.mp3",
-   "hash": "0f182ceadb55",
-   "dur": 15.07
+   "hash": "b720919c9310",
+   "dur": 12.43
   },
   "signature-solar__2": {
    "file": "signature-solar__2.mp3",
-   "hash": "436f4a11f8df",
-   "dur": 15.15
+   "hash": "c5118bd255b8",
+   "dur": 14.6
   },
   "signature-heart__2": {
    "file": "signature-heart__2.mp3",
-   "hash": "2c1d99de1f6e",
-   "dur": 15.39
+   "hash": "cb02b1a69979",
+   "dur": 11.89
   },
   "signature-throat__2": {
    "file": "signature-throat__2.mp3",
-   "hash": "6484b2f99a24",
-   "dur": 15.88
+   "hash": "fdc7940094f9",
+   "dur": 14.84
   },
   "signature-brow__2": {
    "file": "signature-brow__2.mp3",
-   "hash": "9bc1b922742d",
-   "dur": 17.95
+   "hash": "0086a538bd61",
+   "dur": 14.84
   },
   "signature-crown__2": {
    "file": "signature-crown__2.mp3",
-   "hash": "f5b4a261a201",
+   "hash": "eb7cecebb7a7",
    "dur": 13.17
   },
   "signature-root_2__2": {
    "file": "signature-root_2__2.mp3",
-   "hash": "193bfd754dd1",
-   "dur": 7.55
+   "hash": "378681206bbb",
+   "dur": 6.35
   },
   "signature-sacral_2__2": {
    "file": "signature-sacral_2__2.mp3",
-   "hash": "680b312869e6",
-   "dur": 8.12
+   "hash": "f49c9c76305b",
+   "dur": 7.39
   },
   "signature-solar_2__2": {
    "file": "signature-solar_2__2.mp3",
-   "hash": "d37a98f4b4af",
-   "dur": 6.27
+   "hash": "1bb09158e2fb",
+   "dur": 5.25
   },
   "signature-heart_2__2": {
    "file": "signature-heart_2__2.mp3",
-   "hash": "e03b1dc47516",
-   "dur": 7.55
+   "hash": "ac7ae268bd3b",
+   "dur": 6.43
   },
   "signature-throat_2__2": {
    "file": "signature-throat_2__2.mp3",
-   "hash": "36f9eea13df5",
-   "dur": 7.71
+   "hash": "effe9857cdfc",
+   "dur": 6.53
   },
   "signature-brow_2__2": {
    "file": "signature-brow_2__2.mp3",
-   "hash": "d823a8ca0ba6",
-   "dur": 8.91
+   "hash": "917c7642594c",
+   "dur": 7.39
   },
   "signature-crown_2__2": {
    "file": "signature-crown_2__2.mp3",
@@ -2491,6 +2526,41 @@
    "file": "daily-59.mp3",
    "hash": "58a9ab65312e",
    "dur": 13.09
+  },
+  "signature-root_dharma": {
+   "file": "signature-root_dharma.mp3",
+   "hash": "c5fbf2498cb7",
+   "dur": 11.39
+  },
+  "signature-sacral_dharma": {
+   "file": "signature-sacral_dharma.mp3",
+   "hash": "bdfdc8e1e001",
+   "dur": 11
+  },
+  "signature-solar_dharma": {
+   "file": "signature-solar_dharma.mp3",
+   "hash": "48cc1dbebef1",
+   "dur": 13.87
+  },
+  "signature-heart_dharma": {
+   "file": "signature-heart_dharma.mp3",
+   "hash": "fd1ef032d677",
+   "dur": 11.89
+  },
+  "signature-throat_dharma": {
+   "file": "signature-throat_dharma.mp3",
+   "hash": "066d01d30bc8",
+   "dur": 12.12
+  },
+  "signature-brow_dharma": {
+   "file": "signature-brow_dharma.mp3",
+   "hash": "845f8d42d76f",
+   "dur": 9.95
+  },
+  "signature-crown_dharma": {
+   "file": "signature-crown_dharma.mp3",
+   "hash": "5ac35879ead3",
+   "dur": 10.84
   }
  }
 }

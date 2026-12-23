@@ -34,18 +34,18 @@
    "Root to crown, one center at a time, about two minutes each."
   ],
   [
-   "Sound",
-   "A silent seed sound at each: lam, vam, ram, yam, ham, om, then silence."
+   "Focus",
+   "A color to picture and a quiet intention at each, a short reflection, then open space at the crown."
   ],
   [
    "Best",
    "After a sauna, a hot bath or a long day: any time the body is warm and open."
   ]
  ],
- "release": "The signature Dhyana sit. Seven centers, each with its element, its seed sound and the one thing that tends to block it: fear, guilt, shame, grief, untruth, illusion and attachment. You don't need to believe in any of it. It's a map for moving attention slowly up through the body, so that body, breath and mind end up in the same place.",
+ "release": "The signature Dhyana sit. Seven centers, each with its element, its color and the one thing that tends to block it: fear, guilt, shame, grief, untruth, illusion and attachment. You don't need to believe in any of it. It's a map for moving attention slowly up through the body, so that body, breath and mind end up in the same place.",
  "guidelines": [
   "Go slowly. If you lose track of where you are, the bell tells you when to rise.",
-  "The seed sounds are silent, said inwardly on the out-breath.",
+  "Picture each color as best you can. If nothing appears, simply feel the place: that is enough.",
   "Coming from the sauna? Drink some water first, and sit or lie back, whichever feels steadier."
  ],
  "guided": [
@@ -108,9 +108,10 @@
      "~root_2"
     ]
    ],
-   "read": "Base of the spine, earth. Silently “lam” on each out-breath; let fear rest on the ground.",
+   "read": "Base of the spine, earth. Picture a deep red glow; let fear rest on the ground.",
    "tend": [
-    "root_see"
+    "root_see",
+    "root_dharma"
    ]
   },
   {
@@ -130,9 +131,10 @@
      "~sacral_2"
     ]
    ],
-   "read": "Low belly, water. Silently “vam”; let guilt wash through.",
+   "read": "Low belly, water. Picture warm water moving and clearing; let guilt wash through.",
    "tend": [
-    "sacral_see"
+    "sacral_see",
+    "sacral_dharma"
    ]
   },
   {
@@ -152,9 +154,10 @@
      "~solar_2"
     ]
    ],
-   "read": "Under the ribs, fire. Silently “ram”; let old shame burn down.",
+   "read": "Under the ribs, fire. Picture a small golden flame; let old shame burn down.",
    "tend": [
-    "solar_see"
+    "solar_see",
+    "solar_dharma"
    ]
   },
   {
@@ -174,9 +177,10 @@
      "~heart_2"
     ]
    ],
-   "read": "Center of the chest, air. Silently “yam”; let grief be held gently.",
+   "read": "Center of the chest, air. Picture soft green light widening; let grief be held gently.",
    "tend": [
-    "heart_see"
+    "heart_see",
+    "heart_dharma"
    ]
   },
   {
@@ -196,9 +200,10 @@
      "~throat_2"
     ]
    ],
-   "read": "Throat, sound. Silently “ham”; let what isn't true go quiet.",
+   "read": "Throat, sound. Picture a clear blue stream; let what isn't true go quiet.",
    "tend": [
-    "throat_see"
+    "throat_see",
+    "throat_dharma"
    ]
   },
   {
@@ -218,9 +223,10 @@
      "~brow_2"
     ]
    ],
-   "read": "Between the eyebrows, light. Silently “om”; let the edges between things soften.",
+   "read": "Between the eyebrows, light. Picture a steady indigo glow; let the edges between things soften.",
    "tend": [
-    "brow_see"
+    "brow_see",
+    "brow_dharma"
    ]
   },
   {
@@ -240,9 +246,10 @@
      "~crown_2"
     ]
    ],
-   "read": "Crown of the head, space. No sound; let each out-breath loosen your grip.",
+   "read": "Crown of the head, space. Nothing to picture; let each out-breath loosen your grip.",
    "tend": [
-    "crown_see"
+    "crown_see",
+    "crown_dharma"
    ]
   },
   {
@@ -288,7 +295,7 @@
    "flex": true,
    "bell": true,
    "c": "#c2413a",
-   "read": "Base of the spine, earth. Silently “lam” on each out-breath; let fear rest on the ground."
+   "read": "Base of the spine, earth. Picture a deep red glow; let fear rest on the ground."
   },
   {
    "key": "sacral",
@@ -297,7 +304,7 @@
    "flex": true,
    "bell": true,
    "c": "#d9772b",
-   "read": "Low belly, water. Silently “vam”; let guilt wash through."
+   "read": "Low belly, water. Picture warm water moving and clearing; let guilt wash through."
   },
   {
    "key": "solar",
@@ -306,7 +313,7 @@
    "flex": true,
    "bell": true,
    "c": "#c9a227",
-   "read": "Under the ribs, fire. Silently “ram”; let old shame burn down."
+   "read": "Under the ribs, fire. Picture a small golden flame; let old shame burn down."
   },
   {
    "key": "heart",
@@ -315,7 +322,7 @@
    "flex": true,
    "bell": true,
    "c": "#3f9b6a",
-   "read": "Center of the chest, air. Silently “yam”; let grief be held gently."
+   "read": "Center of the chest, air. Picture soft green light widening; let grief be held gently."
   },
   {
    "key": "throat",
@@ -324,7 +331,7 @@
    "flex": true,
    "bell": true,
    "c": "#2f86b8",
-   "read": "Throat, sound. Silently “ham”; let what isn't true go quiet."
+   "read": "Throat, sound. Picture a clear blue stream; let what isn't true go quiet."
   },
   {
    "key": "brow",
@@ -333,7 +340,7 @@
    "flex": true,
    "bell": true,
    "c": "#5a5fc4",
-   "read": "Between the eyebrows, light. Silently “om”; let the edges between things soften."
+   "read": "Between the eyebrows, light. Picture a steady indigo glow; let the edges between things soften."
   },
   {
    "key": "crown",
@@ -342,7 +349,7 @@
    "flex": true,
    "bell": true,
    "c": "#8e5bc0",
-   "read": "Crown of the head, space. No sound; let each out-breath loosen your grip."
+   "read": "Crown of the head, space. Nothing to picture; let each out-breath loosen your grip."
   },
   {
    "key": "all",
@@ -361,19 +368,19 @@
   "wu_intro": "First... roots. Breathe in for four... and out for six... and with every out-breath... let the body sink a little heavier into the ground.",
   "wu_intro__2": "Let's breathe down into the ground first... In for four... out for six. [exhales slowly] Heavy... and steady.",
   "wu_after": "Good... let the breath be natural now. We begin at the base.",
-  "root": "The base of the spine... where you meet the ground. Feel the weight there. On each out-breath... silently... lam. Whatever you are afraid of... the ground is still holding you.",
-  "root_2": "Fear is only the body trying to protect you. Thank it... and let it rest. Lam.",
-  "sacral": "Rise a little... to the low belly. Water. Let it be soft... fluid. On each out-breath... silently... vam. Anything you still blame yourself for... let it wash through.",
-  "sacral_2": "Guilt keeps us looking back. Water only moves forward. Let it... Vam.",
-  "solar": "Up now... to the space under the ribs. The fire in the belly. Feel its warmth. On each out-breath... silently... ram. Old shame... let it burn down to nothing.",
-  "solar_2": "You are allowed to take up space. That is what the fire is for. Ram.",
-  "heart": "Now the heart... the center of the chest. Air. Let it open... wide. On each out-breath... silently... yam. If there is grief here... let it be held... gently. Love doesn't leave. It changes shape.",
-  "heart_2": "Breathe into the heart... and let it be a little bigger than it was. Yam.",
-  "throat": "Rise to the throat. Sound. Soften the jaw... the tongue... the neck. On each out-breath... silently... ham. Anything you've been telling yourself that isn't true... let it go quiet.",
-  "throat_2": "The truth is usually simple... and usually quiet. Listen for it. Ham.",
-  "brow": "The center of the forehead... between the eyebrows. Light. On each out-breath... silently... om. Let the walls between things soften. You... this room... the world... not so separate.",
-  "brow_2": "Everything you can see... and everything you can't... connected. Om.",
-  "crown": "And now... the crown of the head. No sound here... only space. Let each out-breath loosen your grip... on everything you are holding. Even this... even yourself.",
+  "root": "The base of the spine... where you meet the ground. Feel the weight there. With each out-breath... sink a little deeper... as if roots were growing down into the earth. Whatever you are afraid of... the ground is still holding you.",
+  "root_2": "Fear is only the body trying to protect you. Thank it... and let it rest. You have made it through every hard day so far.",
+  "sacral": "Rise a little... to the low belly. Water. Let it be soft... fluid. Imagine warm water moving there... a little clearer with every breath. Anything you still blame yourself for... let it wash through.",
+  "sacral_2": "Guilt keeps us looking back. Water only moves forward. Let it carry you.",
+  "solar": "Up now... to the space under the ribs. The fire in the belly. Feel its warmth. Imagine a small flame there... a little brighter with every in-breath. Old shame... let it burn down to nothing.",
+  "solar_2": "You are allowed to take up space. That is what the fire is for.",
+  "heart": "Now the heart... the center of the chest. Air. Let it open... wide. Imagine the breath moving in and out right through the chest... light... spacious. If there is grief here... let it be held... gently. Love doesn't leave. It changes shape.",
+  "heart_2": "Breathe into the heart... and let it be a little bigger than it was.",
+  "throat": "Rise to the throat. Sound. Soften the jaw... the tongue... the neck. Imagine the breath as a clear stream... flowing freely through it. Anything you've been telling yourself that isn't true... let it go quiet.",
+  "throat_2": "The truth is usually simple... and usually quiet. Listen for it.",
+  "brow": "The center of the forehead... between the eyebrows. Light. Imagine a small, steady flame there... like a candle in a still room. Let the walls between things soften. You... this room... the world... not so separate.",
+  "brow_2": "Everything you can see... and everything you can't... connected.",
+  "crown": "And now... the crown of the head. Nothing to picture here... only space. Let each out-breath loosen your grip... on everything you are holding. Even this... even yourself.",
   "crown_2": "Let go... a little more... and a little more. There is nothing to hold here.",
   "all_1": "Now... feel all seven at once. The ground... the belly... the fire... the heart... the throat... the brow... the crown. One column of light... root to crown... crown to root. [inhales slowly] [exhales slowly] Rest in it.",
   "all_1__2": "Let the light run the whole length of you... from the earth beneath... to the space above the head. Nothing blocked. Nothing missing. [exhales slowly] Just rest.",
@@ -384,20 +391,27 @@
   "complete": "Well done. All seven... risen. Carry it gently.",
   "complete__2": "Good. You are more here than when we began.",
   "complete__3": "Well done. Rest a while before you move on... let it land.",
-  "root__2": "Begin at the base of the spine... where you meet the earth. Imagine a deep red glow there... warm... heavy... steady. On each out-breath... silently... lam. You are held.",
-  "sacral__2": "Rise to the low belly... a hand's width below the navel. Picture a warm orange light there... moving like water. On each out-breath... silently... vam. Let it flow.",
-  "solar__2": "Up now... to the space under the ribs. A golden yellow light... like a small sun in the belly. Feel its warmth spread. On each out-breath... silently... ram.",
-  "heart__2": "Now the center of the chest. Imagine a soft green light there... widening a little with every breath. On each out-breath... silently... yam. Let the heart be a little more open.",
-  "throat__2": "Rise to the throat. Picture a clear, sky-blue light... cool... clean. Soften the jaw... the tongue... the neck. On each out-breath... silently... ham.",
-  "brow__2": "Now the space between the eyebrows. Imagine a soft indigo light there... deep violet... like the sky just after dusk. On each out-breath... silently... om. Let the eyes rest behind it.",
-  "crown__2": "And now... the crown of the head. Picture a soft white light... opening upward... like a lotus. No sound here... only space. Let it open.",
-  "root_2__2": "What would it feel like... to be completely safe? Just for this one breath. Lam.",
-  "sacral_2__2": "Let the hips soften... the belly soften. Something in you already knows how to flow. Vam.",
-  "solar_2__2": "Where in your life could you use a little more fire? Breathe into it. Ram.",
-  "heart_2__2": "Think of someone you love... and let that feeling rest right here... in the chest. Yam.",
-  "throat_2__2": "What is the one true thing you need to hear today? Let it rise... quietly. Ham.",
-  "brow_2__2": "Behind the closed eyes... let the indigo deepen. No need to see anything. Just look. Om.",
+  "root__2": "Begin at the base of the spine... where you meet the earth. Imagine a deep red glow there... warm... heavy... steady. Silently tell yourself... I am safe here. You are held.",
+  "sacral__2": "Rise to the low belly... a hand's width below the navel. Picture a warm orange light there... moving like water. Silently... I let it flow.",
+  "solar__2": "Up now... to the space under the ribs. A golden yellow light... like a small sun in the belly. Feel its warmth spread. Silently... I am allowed to shine.",
+  "heart__2": "Now the center of the chest. Imagine a soft green light there... widening a little with every breath. Silently... may I be open.",
+  "throat__2": "Rise to the throat. Picture a clear, sky-blue light... cool... clean. Soften the jaw... the tongue... the neck. Silently... let me speak what is true.",
+  "brow__2": "Now the space between the eyebrows. Imagine a soft indigo light there... deep violet... like the sky just after dusk. Let the eyes rest behind it... and simply watch.",
+  "crown__2": "And now... the crown of the head. Picture a soft white light... opening upward... like a lotus. Nothing to do here... only space. Let it open.",
+  "root_2__2": "What would it feel like... to be completely safe? Just for this one breath.",
+  "root_dharma": "The old teachers called the body our first home. Before anything else... you are here... breathing... on solid ground. Begin from that.",
+  "sacral_2__2": "Let the hips soften... the belly soften. Something in you already knows how to flow.",
+  "sacral_dharma": "A river never fights the rocks. It goes around them... over them... and in time it makes them smooth. Be that patient with yourself.",
+  "solar_2__2": "Where in your life could you use a little more fire? Breathe into it.",
+  "solar_dharma": "Real strength is quiet. The sun doesn't strain to rise... it simply does what it is. Let your will be like that... steady... warm... unhurried.",
+  "heart_2__2": "Think of someone you love... and let that feeling rest right here... in the chest.",
+  "heart_dharma": "Send a little of this warmth outward... to someone you love... to someone you find difficult... to everyone breathing right now. May we all be well.",
+  "throat_2__2": "What is the one true thing you need to hear today? Let it rise... quietly.",
+  "throat_dharma": "An old teaching says... before you speak, ask three things. Is it true? Is it kind? Is it needed? Let the throat rest in those three.",
+  "brow_2__2": "Behind the closed eyes... let the indigo deepen. No need to see anything. Just look.",
+  "brow_dharma": "A wave can spend its whole life thinking it is alone... until it remembers it is the ocean. Rest here... and remember.",
   "crown_2__2": "Let the top of the head feel open... as if the sky begins right there.",
+  "crown_dharma": "Whatever you are grateful for today... let it rise up through you now... and offer it to the sky. A small thank you... with the whole body.",
   "root_see": "Feel the weight of the hips... the legs... heavy... like roots reaching down into warm, red earth.",
   "sacral_see": "Let the orange light ripple... the belly soft... the hips loose. Nothing held.",
   "solar_see": "Let the golden light grow a little brighter with each in-breath... warm... strong... yours.",
