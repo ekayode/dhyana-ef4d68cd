@@ -742,14 +742,13 @@ body[data-page="breath"]{background:var(--page)}
   --line:#473b2b;--paper:#201b15;--page:#151310;--mailbg:#191610;
   --studio-gold:#d3ae70;--studio-gold-strong:#e1b977;
 }
-/* Sister-brand wordmark: a high-contrast, flowing italic with upright tracked capitals.
-   The tiny local type subset keeps the wordmark consistent on iOS and offline. */
-@font-face{font-family:"Dhyana Wordmark";src:url("images/brand/dhyana-wordmark.woff") format("woff");font-style:italic;font-weight:400;font-display:swap}
-.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:.24em;white-space:nowrap;letter-spacing:0}
-.studioWordmark i,#splash .word i{font-family:"Dhyana Wordmark",Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:-.025em;line-height:1.05}
-.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.44em;letter-spacing:.13em;font-weight:500;line-height:1.1}
-.studioWordmark{font-size:clamp(28px,8.2vw,36px);justify-self:start}
-#splash .word{font-size:clamp(38px,12vw,64px)}
+/* The Studios lockup follows the House identity: a classic lowercase italic
+   and a smaller, restrained uppercase descriptor on a shared baseline. */
+.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:.23em;white-space:nowrap;letter-spacing:0;font-style:normal;line-height:1.1}
+.studioWordmark i,#splash .word i{font-family:Baskerville,"Iowan Old Style",Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:.012em;line-height:1.1}
+.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.43em;letter-spacing:.105em;font-weight:500;line-height:1.1}
+.studioWordmark{font-size:clamp(23px,7vw,30px);justify-self:start}
+#splash .word{font-size:clamp(36px,10vw,58px)}
 #pHome{gap:15px}
 #pHome .homeTop{gap:8px;grid-template-columns:auto minmax(0,1fr) auto}
 #pHome .homeTop .flat{width:34px;height:36px;background:transparent;border:none}
@@ -796,11 +795,15 @@ body[data-page="breath"]{background:var(--page)}
 #pHome .hero{scroll-margin-top:18px}
 :root[data-theme="dark"] .tabs{background:#181510;border-color:var(--line)}
 :root[data-theme="dark"] .tabs button[aria-current="page"]{color:#e1b977}
-@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:clamp(25px,8vw,30px);gap:.19em}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
-/* Fit around the live karma balance, including its longer level names. */
-@media(max-width:350px){.studioWordmark{font-size:22px;gap:4px}}
+@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:clamp(22px,7.4vw,27px);gap:.2em}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
+/* Resize the lockup within its own available header space; the menu, balance
+   and avatar never have to compete with the wordmark at small phone widths. */
 @supports (container-type:inline-size){
-  #pHome .studioWordmark{container-type:inline-size;justify-self:stretch;gap:5px}
-  #pHome .studioWordmark i{font-size:min(36px,19.5cqi)}
-  #pHome .studioWordmark>span{font-size:min(15.84px,8.58cqi)}
+  #pHome .studioWordmark{container-type:inline-size;justify-self:stretch;gap:4px}
+  #pHome .studioWordmark i{font-size:min(30px,18.3cqi)}
+  #pHome .studioWordmark>span{font-size:min(12.9px,7.86cqi)}
+}
+@media(max-width:340px){
+  #pHome .homeTop{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+  #pHome .homeRight .karmaBtn .kLvl{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
