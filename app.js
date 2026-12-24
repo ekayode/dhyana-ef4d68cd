@@ -255,6 +255,7 @@ $("badges").onclick=e=>{
 };
 
 let calMonth=new Date();calMonth.setDate(1);let calSel=null;
+let progressTotals;
 function renderCal(){
   const h=histLoad(),y=calMonth.getFullYear(),m=calMonth.getMonth(),today=dateKey();
   $("calTitle").textContent=calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
@@ -266,13 +267,95 @@ function renderCal(){
     cells+=`<button class="cday${list.length?" sat":""}${k===today?" now":""}${k===calSel?" sel":""}" data-k="${k}" style="--c:${list.length?pColor(list[0][0]):"transparent"}" aria-label="${d}${list.length?`, ${list.length} sit${list.length>1?"s":""}`:""}">${d}<b>${dots}</b></button>`}
   $("calGrid").innerHTML=cells;
   const wk=weekDays(h),g=prefs.goal;
-  $("calStats").innerHTML=`<div><b>${streak(h)}</b><small>day streak</small></div><div><b>${sat}</b><small>days this month</small></div><div><b>${Math.round(mins)}</b><small>minutes this month</small></div>`;
+  const now=new Date(),current=y===now.getFullYear()&&m===now.getMonth();
+  $("progressMonth").textContent=$("calTitle").textContent;
+  progressTotals={month:$("progressMonth").textContent,days:sat,minutes:Math.round(mins),run:streak(h),current};
+  $("calStats").innerHTML=`<div><b>${progressTotals.run}</b><small>${current?"day streak":"current streak"}</small></div><div><b>${sat}</b><small>${sat===1?"day":"days"} practiced</small></div><div><b>${Math.round(mins)}</b><small>${progressTotals.minutes===1?"minute":"minutes"}</small></div>`;
   $("goalWrap").hidden=!g;if(g){$("goalBar").style.width=Math.min(100,wk/g*100)+"%";
     $("goalNote").textContent=wk>=g?`Weekly goal met: ${wk} of ${g} days. Lovely.`:`This week: ${wk} of ${g} days. ${g-wk} to go.`}
   const sel=calSel&&h[calSel];
   $("calDay").textContent=sel?`${new Date(calSel.replace(/-/g,"/")).toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"})}: ${sel.map(e=>sitName(e)+(e[1]?` · ${minLabel(e[1]*60)}`:"")).join(", ")}`:
     sits?"Tap a day to see what you practised.":"Days you sit will light up here.";
 }
+// Only the displayed totals are included in the exported image.
+function drawProgressCard(canvas,story,month,minutes,details){
+  canvas.width=1080;
+  const height=canvas.height=story?1920:1080;
+  const ctx=canvas.getContext("2d"), mid=height/2;
+  const gradient=ctx.createRadialGradient(540,mid,0,540,mid,height*.72);
+  gradient.addColorStop(0,"#432c1a"); gradient.addColorStop(1,"#17110e");
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,height);
+  ctx.lineWidth=2;ctx.strokeStyle="#ae8049";ctx.strokeRect(22,22,1036,height-44);
+  ctx.strokeStyle="rgba(209,151,80,.16)";
+  for(let i=0;i<6;i++){
+    ctx.beginPath();ctx.ellipse(540,mid+90,224+74*i,58+39*i,0,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  function line(value,y,size,serif=false,color="#fff2df"){
+    ctx.font=size+"px "+(serif?'"Fraunces", Georgia, serif':'"DM Sans", sans-serif');
+    ctx.fillStyle=color;ctx.fillText(value,540,mid+y,944);
+  }
+  line("Meditation",story?-513:-377,94,true);
+  line("progress",story?-414:-282,94,true);
+  line(month,story?-260:-162,44,false,"#edc891");
+  line(String(minutes),26,story?238:192,true);
+  line(minutes===1?"minute":"minutes",story?189:155,52);
+  line(details,story?420:302,44);
+  line("dhyana Studios",story?709:432,40,true,"#ebcfaa");
+}
+(()=>{
+  const dialog=$("progressShare"), image=$("progressImage"), toggle=$("includeStreak");
+  let story=false, text="", file=null;
+  const status=message=>$("progressStatus").textContent=message;
+  function preview(){
+    const {month,minutes,days,current,run}=progressTotals;
+    const details=days+(days===1?" day practiced":" days practiced")+
+      (current&&toggle.checked?"  ·  "+run+"-day streak":"");
+    text="Meditation progress · "+month+"\n"+minutes+(minutes===1?" minute":" minutes")+"\n"+details+"\ndhyana Studios";
+    $("progressSquare").setAttribute("aria-pressed",String(!story));
+    $("progressStory").setAttribute("aria-pressed",String(story));
+    $("progressManual").hidden=true;status("");file=null;
+    image.alt=text;
+    try{
+      const canvas=document.createElement("canvas");
+      drawProgressCard(canvas,story,month,minutes,details);
+      const url=canvas.toDataURL("image/png");
+      if(!url.startsWith("data:image/png"))throw Error();
+      image.src=url;image.hidden=false;
+      const bytes=Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0));
+      file=new File([bytes],"dhyana-progress.png",{type:"image/png"});
+    }catch(e){image.hidden=true;status(text)}
+    $("saveProgress").disabled=!file;
+  }
+  $("openProgressShare").onclick=()=>{
+    story=false;$("streakOption").hidden=!progressTotals.current;
+    preview();dialog.showModal();dialog.querySelector(".sheet").scrollTop=0;
+  };
+  $("progressSquare").onclick=()=>{story=false;preview()};
+  $("progressStory").onclick=()=>{story=true;preview()};
+  toggle.onchange=preview;
+  async function copy(){
+    try{await navigator.clipboard.writeText(text);status("Progress copied.")}
+    catch(e){const field=$("progressManual");field.value=text;field.hidden=false;field.focus();field.select();status("Select and copy the text below.")}
+  }
+  $("copyProgress").onclick=copy;
+  $("sendProgress").onclick=async()=>{
+    if(!navigator.share){status("Sharing is unavailable here. Save the image or copy the text.");return}
+    try{
+      const files=file?[file]:[];
+      if(file&&navigator.canShare?.({files}))await navigator.share({files});
+      else await navigator.share({text});
+    }catch(e){if(e.name!=="AbortError")status("Couldn’t share. Try Save image or Copy text.")}
+  };
+  $("saveProgress").onclick=()=>{
+    if(!file)return;
+    const a=document.createElement("a");a.href=image.src;a.download=file.name;
+    document.body.appendChild(a);a.click();a.remove();
+    status("If the download doesn’t start, press and hold the preview to save it.");
+  };
+  dialog.onclose=()=>{image.removeAttribute("src");file=null;$("progressManual").value=""};
+})();
+
 // "Share my week": a short summary to send to a friend, through the phone's own share sheet.
 function weekSummary(){const h=histLoad(),d=new Date(),lines=[];let days=0,mins=0;
   for(let i=6;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);const l=h[keyOf(x)]||[];if(l.length)days++;mins+=l.reduce((a,e)=>a+(e[1]||0),0);

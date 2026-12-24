@@ -210,7 +210,7 @@ dialog::backdrop{background:rgb(10 10 12 / .35);-webkit-backdrop-filter:blur(3px
 .topbtns{display:flex;gap:10px}
 
 /* Calendar sheet */
-#progressTitle{font-size:22px;line-height:1.2;margin-bottom:10px}
+#progressTitle{font-size:22px;line-height:1.2;margin-bottom:2px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stats div{background:var(--sunk);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .stats b{font-family:var(--display);font-weight:500;font-size:26px;line-height:1.1}
@@ -825,3 +825,19 @@ body[data-page="breath"]{background:var(--page)}
   #pHome .studioWordmark i{font-size:25px}
   #pHome .studioWordmark>span{font-size:10px;letter-spacing:.145em}
 }
+
+.progressHeading{margin-bottom:14px}
+#openProgressShare{color:#a16a23;box-shadow:none;background:transparent}
+[data-theme="dark"] #openProgressShare{color:#edbc71}
+#progressShare .sheet{max-height:95vh;max-height:95dvh;gap:12px}
+#progressShare .sheet>*{flex-shrink:0}
+#progressImage{display:block;align-self:center;width:auto;height:auto;max-width:100%;max-height:44vh;max-height:44dvh;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
+#progressShare .begin{background:#e1ae60;color:#23190e}
+#progressShare .seg button{min-height:44px}
+#streakOption{min-height:44px;cursor:pointer}
+#includeStreak{appearance:none;background:var(--muted);border-radius:18px;width:48px;height:28px;padding:3px;cursor:pointer}
+#includeStreak:checked{background:#c48d3c}
+#includeStreak:before{content:"";display:block;background:white;width:22px;height:22px;border-radius:50%}
+#includeStreak:checked:before{transform:translateX(20px)}
+#progressStatus:empty{display:none}
+#progressManual{min-height:85px;font-size:16px}

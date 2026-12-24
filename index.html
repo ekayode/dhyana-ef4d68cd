@@ -178,7 +178,12 @@
     <details><summary>How you earn it</summary><ul class="kRules" id="kRules"></ul></details>
   </section>
   <section aria-labelledby="progressTitle">
-    <h2 id="progressTitle">Meditation progress</h2>
+    <div class="kTop progressHeading">
+      <div><h2 id="progressTitle">Meditation progress</h2><span id="progressMonth" class="note"></span></div>
+      <button class="iconbtn" id="openProgressShare" aria-label="Share progress" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg>
+      </button>
+    </div>
     <div class="stats" id="calStats"></div>
   </section>
   <div class="progress goal" id="goalWrap"><div class="track"><i id="goalBar"></i></div><small id="goalNote"></small></div>
@@ -232,6 +237,25 @@
     <div id="badges"></div>
   </section>
 </main>
+
+<dialog id="progressShare" aria-labelledby="shareHeading">
+  <div class="sheet">
+    <div class="sheetHead">
+      <h3 id="shareHeading">Share progress</h3>
+      <form method="dialog"><button class="iconbtn" aria-label="Close" autofocus>✕</button></form>
+    </div>
+    <img id="progressImage" alt="">
+    <div class="seg" role="group" aria-label="Image format">
+      <button id="progressSquare" aria-pressed="true">Square</button>
+      <button id="progressStory" aria-pressed="false">Story</button>
+    </div>
+    <label class="kTop" id="streakOption">Include streak<input type="checkbox" role="switch" id="includeStreak" checked></label>
+    <button class="begin" id="sendProgress">Share</button>
+    <div class="seg"><button id="saveProgress">Save image</button><button id="copyProgress">Copy text</button></div>
+    <p role="status" class="note" id="progressStatus"></p>
+    <textarea id="progressManual" readonly hidden aria-label="Copy progress manually"></textarea>
+  </div>
+</dialog>
 
 <dialog id="badgeDetails" aria-labelledby="badgeName" aria-describedby="badgeDescription">
   <div class="sheet">
