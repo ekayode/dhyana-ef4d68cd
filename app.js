@@ -307,8 +307,8 @@ function drawProgressCard(canvas,story,card,bg,i){
   ctx.font="italic 72px "+serif;
   const a=ctx.measureText("dhyana").width;
   ctx.font="72px "+serif;
-  const b=ctx.measureText(" House").width;
-  ctx.textBaseline="alphabetic";ctx.fillText(" House",540+a/2,h*.895);
+  const b=ctx.measureText(" Studios").width;
+  ctx.textBaseline="alphabetic";ctx.fillText(" Studios",540+a/2,h*.895);
   ctx.font="italic 72px "+serif;
   ctx.fillText("dhyana",540-b/2,h*.895);
 }
@@ -409,7 +409,7 @@ function drawProgressCard(canvas,story,card,bg,i){
     showLog();
     $("streakOption").hidden=kind!==0||!progressTotals.current;
     kinds.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===kind)));
-    text=card.title+" progress · "+card.period+"\n"+card.minutes+(card.minutes===1?" minute":" minutes")+"\n"+card.details+"\ndhyana House";
+    text=card.title+" progress · "+card.period+"\n"+card.minutes+(card.minutes===1?" minute":" minutes")+"\n"+card.details+"\ndhyana Studios";
     $("progressSquare").setAttribute("aria-pressed",String(!story));
     $("progressStory").setAttribute("aria-pressed",String(story));
     $("progressManual").hidden=true;status("");file=null;
