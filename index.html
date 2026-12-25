@@ -244,7 +244,24 @@
       <h3 id="shareHeading">Share progress</h3>
       <form method="dialog"><button class="iconbtn" aria-label="Close" autofocus>✕</button></form>
     </div>
-    <img id="progressImage" alt="">
+    <div class="seg" id="cardKinds" role="group" aria-label="Progress type">
+      <button>Meditation</button><button>Yoga</button><button>Sauna</button><button>Annual</button>
+    </div>
+    <details id="cardLog" hidden>
+      <summary></summary>
+      <form id="logSession">
+        <label>Date<input required type="date" id="sessionDay"></label>
+        <label>Minutes<input required type="number" inputmode="numeric" id="sessionMinutes" min="1" max="1440"></label>
+        <button>Log</button>
+      </form>
+      <div id="sessionList"></div>
+    </details>
+    <div id="cardRail" tabindex="0" role="group" aria-label="Swipe or scroll to change theme">
+      <div><img id="progressImage" alt=""></div><div><img alt=""></div><div><img alt=""></div>
+    </div>
+    <div class="seg" id="cardThemes" role="group" aria-label="Card theme">
+      <button>The Garden</button><button>The Courtyard</button><button>The Ritual</button>
+    </div>
     <div class="seg" role="group" aria-label="Image format">
       <button id="progressSquare" aria-pressed="true">Square</button>
       <button id="progressStory" aria-pressed="false">Story</button>

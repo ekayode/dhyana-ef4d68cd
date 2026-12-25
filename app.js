@@ -278,58 +278,161 @@ function renderCal(){
     sits?"Tap a day to see what you practised.":"Days you sit will light up here.";
 }
 // Only the displayed totals are included in the exported image.
-function drawProgressCard(canvas,story,month,minutes,details){
+// Card backgrounds contain no user data. Render totals locally at export resolution.
+function drawProgressCard(canvas,story,card,bg,i){
   canvas.width=1080;
-  const height=canvas.height=story?1920:1080;
-  const ctx=canvas.getContext("2d"), mid=height/2;
-  const gradient=ctx.createRadialGradient(540,mid,0,540,mid,height*.72);
-  gradient.addColorStop(0,"#432c1a"); gradient.addColorStop(1,"#17110e");
-  ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,height);
-  ctx.lineWidth=2;ctx.strokeStyle="#ae8049";ctx.strokeRect(22,22,1036,height-44);
-  ctx.strokeStyle="rgba(209,151,80,.16)";
-  for(let i=0;i<6;i++){
-    ctx.beginPath();ctx.ellipse(540,mid+90,224+74*i,58+39*i,0,0,Math.PI*2);ctx.stroke();
-  }
+  const h=canvas.height=story?1920:1080;
+  const ctx=canvas.getContext("2d"), light=i===1;
+  ctx.fillStyle=["#080605","#ffe6c8","#320811"][i];
+  ctx.fillRect(0,0,1080,h);
+  if(bg.naturalWidth)ctx.drawImage(bg,0,0,1080,h);
+  const ink=["#fff","#40210e","#fff0d2"][i], serif="CardSerif, Georgia, serif";
   ctx.textAlign="center";ctx.textBaseline="middle";
-  function line(value,y,size,serif=false,color="#fff2df"){
-    ctx.font=size+"px "+(serif?'"Fraunces", Georgia, serif':'"DM Sans", sans-serif');
-    ctx.fillStyle=color;ctx.fillText(value,540,mid+y,944);
+  function line(s,y,size,display=false,color=ink){
+    ctx.font=size+"px "+(display?serif:'"DM Sans", sans-serif');
+    if(i===0){ctx.shadowColor="#000";ctx.shadowBlur=12}
+    ctx.fillStyle=color;ctx.fillText(s,540,h*y,light ? 870 : 940);
   }
-  line("Meditation",story?-513:-377,94,true);
-  line("progress",story?-414:-282,94,true);
-  line(month,story?-260:-162,44,false,"#edc891");
-  line(String(minutes),26,story?238:192,true);
-  line(minutes===1?"minute":"minutes",story?189:155,52);
-  line(details,story?420:302,44);
-  line("dhyana Studios",story?709:432,40,true,"#ebcfaa");
+  if(i===0){
+    const shade=ctx.createRadialGradient(540,h*.315,0,540,h*.315,400);
+    shade.addColorStop(0,"#000d");shade.addColorStop(.65,"#0009");shade.addColorStop(1,"#0000");
+    ctx.fillStyle=shade;ctx.fillRect(0,0,1080,h);
+  }
+  line(card.title,light ? .155 : .095,story?124:108,true);
+  line("progress",light ? .242 : .18,story?124:108,true);
+  line(card.period,light ? .35 : .315,46,false,i===0?"#ed844c":ink);
+  line(String(card.minutes),.49,story?300:258,true);
+  line(card.minutes===1?"minute":"minutes",.633,54);
+  line(card.details,i===0 ? .738 : .785,story?43:39);
+  ctx.font="italic 72px "+serif;
+  const a=ctx.measureText("dhyana").width;
+  ctx.font="72px "+serif;
+  const b=ctx.measureText(" House").width;
+  ctx.textBaseline="alphabetic";ctx.fillText(" House",540+a/2,h*.895);
+  ctx.font="italic 72px "+serif;
+  ctx.fillText("dhyana",540-b/2,h*.895);
 }
 (()=>{
-  const dialog=$("progressShare"), image=$("progressImage"), toggle=$("includeStreak");
-  let story=false, text="", file=null;
+  const dialog=$("progressShare"),rail=$("cardRail"),toggle=$("includeStreak");
+  if(!rail)return;
+  const images=[...rail.querySelectorAll("img")],themes=[...$("cardThemes").children];
+  const kinds=[...$("cardKinds").children],log=$("cardLog"),day=$("sessionDay"),duration=$("sessionMinutes");
+  const names=["garden","courtyard","ritual"];
+  let story=false,text="",file=null,image,kind=0,theme=Math.max(0,names.indexOf(prefs.cardTheme));
+  let ready,entries=[];
   const status=message=>$("progressStatus").textContent=message;
-  function preview(){
-    const {month,minutes,days,current,run}=progressTotals;
-    const details=days+(days===1?" day practiced":" days practiced")+
-      (current&&toggle.checked?"  ·  "+run+"-day streak":"");
-    text="Meditation progress · "+month+"\n"+minutes+(minutes===1?" minute":" minutes")+"\n"+details+"\ndhyana Studios";
+  function assets(){
+    return ready ||= Promise.all([
+      ...names.map(name=>new Promise(resolve=>{
+        const bg=new Image();bg.onload=bg.onerror=()=>resolve(bg);bg.src="images/"+name+".webp";
+      })),
+      ...["72px CardSerif","italic 72px CardSerif",'40px "DM Sans"'].map(font=>document.fonts.load(font).catch(()=>null))
+    ]);
+  }
+  const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  function monthEntries(){
+    return entries.filter(e=>e.kind===kind&&e.date.startsWith(iso(calMonth).slice(0,7)));
+  }
+  function totals(){
+    const title=kinds[kind].textContent,{month,minutes,days,current,run}=progressTotals;
+    if(!kind)return {title,period:month,minutes,details:days+(days===1?" day practiced":" days practiced")+
+      (current&&toggle.checked?"  ·  "+run+"-day streak":"")};
+    if(kind===3){
+      const period=String(calMonth.getFullYear()),dates=new Set();
+      let sum=0,count=0;
+      for(const [date,list] of Object.entries(histLoad())){
+        if(!date.startsWith(period+"-")||!list.length)continue;
+        dates.add(date.split("-").map(Number).join("-"));
+        for(const sit of list){sum+=Number(sit[1])||0;count++}
+      }
+      for(const e of entries)if(e.date.startsWith(period+"-")){
+        dates.add(e.date.split("-").map(Number).join("-"));sum+=e.minutes;count++;
+      }
+      return {title,period,minutes:Math.round(sum),details:dates.size+(dates.size===1?" active day":" active days")+"  ·  "+count+(count===1?" session":" sessions")};
+    }
+    const list=monthEntries(),n=new Set(list.map(e=>e.date)).size;
+    return {title,period:month,minutes:list.reduce((s,e)=>s+e.minutes,0),
+      details:n+(n===1?" active day":" active days")+"  ·  "+list.length+(list.length===1?" session":" sessions")};
+  }
+  function saveEntries(next){
+    try{localStorage.setItem("sp-house-sessions",JSON.stringify(next))}
+    catch(e){status("Unable to save this change on your device.");return}
+    entries=next;duration.value="";preview();
+  }
+  $("logSession").onsubmit=e=>{
+    e.preventDefault();
+    if(kind!==1&&kind!==2)return;
+    saveEntries([...entries,{kind,date:day.value,minutes:+duration.value}]);
+  };
+  function showLog(){
+    log.hidden=kind!==1&&kind!==2;
+    if(log.hidden)return;
+    log.querySelector("summary").textContent="Log or review "+kinds[kind].textContent.toLowerCase()+" sessions · "+progressTotals.month;
+    const list=$("sessionList");list.replaceChildren();
+    for(const e of monthEntries().reverse()){
+      const row=document.createElement("div"),remove=document.createElement("button");
+      row.textContent=e.date+" · "+e.minutes+" min";remove.textContent="Remove";
+      remove.onclick=()=>{if(confirm("Remove this session?"))saveEntries(entries.filter(x=>x!==e))};
+      row.append(remove);list.append(row);
+    }
+  }
+  function select(i){
+    theme=i;image=images[i];file=null;
+    themes.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+    images.forEach((im,j)=>im.setAttribute("aria-hidden",String(i!==j)));
+    if(prefs.cardTheme!==names[i]){prefs.cardTheme=names[i];savePrefs()}
+    try{
+      const bytes=Uint8Array.from(atob(image.src.split(",")[1]),c=>c.charCodeAt(0));
+      file=new File([bytes],"dhyana-"+kinds[kind].textContent.toLowerCase()+"-"+names[i]+".png",{type:"image/png"});
+    }catch(e){}
+    $("saveProgress").disabled=!file;
+  }
+  function move(i){
+    select(Math.max(0,Math.min(2,i)));rail.scrollLeft=rail.clientWidth*theme;
+  }
+  rail.onscroll=()=>{
+    if(!dialog.open||!rail.clientWidth)return;
+    const i=Math.max(0,Math.min(2,Math.round(rail.scrollLeft/rail.clientWidth)));
+    if(theme!==i)select(i);
+  };
+  rail.onkeydown=e=>{
+    if(["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();move(theme+(e.key==="ArrowLeft"?-1:1))}
+  };
+  themes.forEach((b,i)=>b.onclick=()=>move(i));
+  kinds.forEach((b,i)=>b.onclick=()=>{
+    kind=i;duration.value="";log.open=(i===1||i===2)&&!monthEntries().length&&day.min<=day.max;
+    preview();
+  });
+  let revision=0;
+  async function preview(){
+    const ticket=++revision,card=totals();
+    showLog();
+    $("streakOption").hidden=kind!==0||!progressTotals.current;
+    kinds.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===kind)));
+    text=card.title+" progress · "+card.period+"\n"+card.minutes+(card.minutes===1?" minute":" minutes")+"\n"+card.details+"\ndhyana House";
     $("progressSquare").setAttribute("aria-pressed",String(!story));
     $("progressStory").setAttribute("aria-pressed",String(story));
     $("progressManual").hidden=true;status("");file=null;
-    image.alt=text;
+    $("saveProgress").disabled=$("sendProgress").disabled=true;
+    const backgrounds=await assets();
+    if(ticket!==revision||!dialog.open)return;
     try{
       const canvas=document.createElement("canvas");
-      drawProgressCard(canvas,story,month,minutes,details);
-      const url=canvas.toDataURL("image/png");
-      if(!url.startsWith("data:image/png"))throw Error();
-      image.src=url;image.hidden=false;
-      const bytes=Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0));
-      file=new File([bytes],"dhyana-progress.png",{type:"image/png"});
-    }catch(e){image.hidden=true;status(text)}
-    $("saveProgress").disabled=!file;
+      images.forEach((im,i)=>{
+        drawProgressCard(canvas,story,card,backgrounds[i],i);
+        im.src=canvas.toDataURL("image/png");im.alt=themes[i].textContent+" · "+text;
+      });
+      canvas.width=0;move(theme);
+    }catch(e){images.forEach(im=>im.removeAttribute("src"));status(text)}
+    $("sendProgress").disabled=false;
   }
   $("openProgressShare").onclick=()=>{
-    story=false;$("streakOption").hidden=!progressTotals.current;
-    preview();dialog.showModal();dialog.querySelector(".sheet").scrollTop=0;
+    try{entries=JSON.parse(localStorage.getItem("sp-house-sessions")||"[]")}catch(e){entries=[]}
+    const end=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0);
+    day.min=iso(calMonth);day.max=iso(end<new Date()?end:new Date());day.value=day.max;
+    $("logSession").hidden=day.min>day.max;
+    story=false;kind=0;log.open=false;
+    dialog.showModal();preview();dialog.querySelector(".sheet").scrollTop=0;
   };
   $("progressSquare").onclick=()=>{story=false;preview()};
   $("progressStory").onclick=()=>{story=true;preview()};
@@ -353,7 +456,7 @@ function drawProgressCard(canvas,story,month,minutes,details){
     document.body.appendChild(a);a.click();a.remove();
     status("If the download doesn’t start, press and hold the preview to save it.");
   };
-  dialog.onclose=()=>{image.removeAttribute("src");file=null;$("progressManual").value=""};
+  dialog.onclose=()=>{revision++;images.forEach(im=>im.removeAttribute("src"));file=null;$("progressManual").value=""};
 })();
 
 // "Share my week": a short summary to send to a friend, through the phone's own share sheet.
