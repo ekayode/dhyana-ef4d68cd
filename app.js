@@ -1258,10 +1258,101 @@ function renderQuote(){const d=new Date();d.setDate(d.getDate()+qOff);const q=qu
 $("qPrev").onclick=()=>{qOff--;renderQuote()};
 $("qNext").onclick=()=>{qOff++;renderQuote()};
 $("qSit").onclick=()=>{qOff=0;go("home")};
-$("qShare").onclick=async()=>{const d=new Date();d.setDate(d.getDate()+qOff);const q=quoteFor(d);if(!q)return;
-  const text=`“${q.quote}” — ${q.by}\n\nIntention: ${q.intention}`;
-  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e.name==="AbortError")return}
-  try{await navigator.clipboard.writeText(text);$("qShare").textContent="Copied";setTimeout(()=>$("qShare").textContent="Share",2000)}catch(e){}};
+// Read line breaks from the visible cards, including the selected day's theme.
+// Encode synchronously so the iOS share sheet still has the original tap.
+function todayPng(){
+  const card=$("qCard"), note=$("qIntent").parentElement, pill=$("qTheme");
+  const box=card.getBoundingClientRect(), pad=18, scale=3;
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.ceil((box.width+2*pad)*scale);
+  canvas.height=Math.ceil((note.getBoundingClientRect().bottom-box.top+2*pad)*scale);
+  const ctx=canvas.getContext("2d"), css=el=>getComputedStyle(el);
+  ctx.fillStyle=css(document.body).backgroundColor;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.scale(scale,scale);
+  ctx.translate(pad-box.left,pad-box.top);
+  for(const el of [card,note,pill]){
+    const r=el.getBoundingClientRect(), s=css(el);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(r.left,r.top,r.width,r.height,parseFloat(s.borderTopLeftRadius));
+    if(el!==pill){ctx.shadowColor="rgba(0,0,0,.17)";ctx.shadowBlur=12*scale;ctx.shadowOffsetY=5*scale}
+    ctx.fillStyle=s.backgroundColor;ctx.fill();ctx.shadowColor="transparent";
+    if(el===card){
+      ctx.clip();
+      function glow(x,y,rx,ry,color,alpha){
+        ctx.save();ctx.translate(r.left+r.width*x,r.top+r.height*y);
+        ctx.scale(rx*r.width,ry*r.height);
+        const g=ctx.createRadialGradient(0,0,0,0,0,1);
+        g.addColorStop(0,color);g.addColorStop(1,"transparent");
+        ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+      }
+      if(card.closest('[data-theme="dark"]'))glow(.75,0,.795,1.061,"#39291e",1);
+      else{
+        const q=s.getPropertyValue("--q").trim();
+        glow(0,1,.63,.49,q,.14);glow(1,0,.72,.48,q,.32);
+      }
+      if(parseFloat(s.borderTopWidth)){ctx.strokeStyle=s.borderTopColor;ctx.lineWidth=2;ctx.stroke()}
+    }
+    ctx.restore();
+  }
+  function font(s){
+    ctx.font=s.fontStyle+" "+s.fontWeight+" "+s.fontSize+" "+s.fontFamily;
+    ctx.letterSpacing=s.letterSpacing==="normal"?"0px":s.letterSpacing;
+    ctx.fillStyle=s.color;ctx.globalAlpha=Number(s.opacity);
+    ctx.textBaseline="middle";
+  }
+  for(const el of [pill,$("qText"),$("qBy"),note.querySelector(".label"),$("qIntent")]){
+    const s=css(el), r=el.getBoundingClientRect(), range=document.createRange();
+    const node=el.firstChild, lines=[];
+    if(!node)continue;
+    for(const match of node.data.matchAll(/\S+/g)){
+      range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+      const rect=range.getBoundingClientRect(), prev=lines.at(-1);
+      if(prev&&Math.abs(prev.top-rect.top)<1)prev.end=range.endOffset;
+      else lines.push({top:rect.top,x:rect.left,start:match.index,end:range.endOffset});
+    }
+    if(el.id==="qText"){
+      font(getComputedStyle(el,"::before"));
+      ctx.fillText("“",r.left,r.top+10+64*.3);
+    }
+    font(s);
+    const h=parseFloat(s.lineHeight), bottom=r.bottom-parseFloat(s.paddingBottom);
+    lines.forEach((line,i)=>{
+      const prefix=el.id==="qBy"&&!i?"— ":"";
+      ctx.fillText(prefix+node.data.slice(line.start,line.end),prefix?r.left:line.x,bottom-(lines.length-i-.5)*h);
+    });
+  }
+  return canvas.toDataURL("image/png");
+}
+function saveTodayImage(url){
+  const dialog=document.createElement("dialog"), image=new Image();
+  const save=document.createElement("a"), close=document.createElement("button");
+  dialog.style.cssText="margin:auto;width:min(92vw,460px);height:fit-content;max-height:95dvh;background:var(--bg);border-radius:20px;text-align:center;padding:14px";
+  image.src=url;image.alt="Daily quote and intention";
+  image.style.cssText="display:block;width:100%;max-height:72dvh;object-fit:contain";
+  save.href=url;save.download="dhyana-today.png";save.textContent="Save image";
+  save.style.cssText="color:inherit;margin-right:24px";
+  close.className="share";close.textContent="Done";close.onclick=()=>dialog.close();
+  dialog.append(image,save,close);document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();dialog.showModal();
+}
+$("qShare").onclick=async()=>{
+  if(!$("qText").textContent)return;
+  let url;
+  try{
+    url=todayPng();
+    const bytes=Uint8Array.from(atob(url.split(",")[1]),c=>c.charCodeAt(0));
+    const files=[new File([bytes],"dhyana-today.png",{type:"image/png"})];
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files}))){
+      await navigator.share({files});return;
+    }
+  }catch(e){
+    if(e.name==="AbortError")return;
+    if(!url){alert("Couldn’t create the card. Please try again.");return}
+  }
+  saveTodayImage(url);
+};
 
 // Settings: defaults for every practice.
 const SETTLES=[5,10,20,30],GOALS=[0,1,2,3,4,5,6,7];
