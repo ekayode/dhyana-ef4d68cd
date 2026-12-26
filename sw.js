@@ -1,7 +1,7 @@
 // Offline support. App files: network first (so updates show on the next open), cache when offline.
 // Fonts: cache first, saved the first time they load.
 // Bump VERSION whenever you change any app file so phones refresh their saved copy.
-const VERSION = "sp-v74-studios-cards";
+const VERSION = "sp-v75-today-image";
 const PRACTICES = ["signature", "nidra", "kriya", "metta", "vipassana", "sohum", "trataka"]; // same list as content/practices.json
 const APP = ["images/garden.webp","images/courtyard.webp","images/ritual.webp","images/card.woff","images/card_Italic.woff","./", "index.html", "styles.css", "app.js", "scenes.js", "music.js", "content/days.json", "content/daily.json", "content/practices.json",
   ...PRACTICES.map(id => `content/practices/${id}.json`), "content/breathwork.json", "manifest.webmanifest",
