@@ -270,7 +270,8 @@ function renderCal(){
   const now=new Date(),current=y===now.getFullYear()&&m===now.getMonth();
   $("progressMonth").textContent=$("calTitle").textContent;
   progressTotals={month:$("progressMonth").textContent,days:sat,minutes:Math.round(mins),run:streak(h),current};
-  $("calStats").innerHTML=`<div><b>${progressTotals.run}</b><small>${current?"day streak":"current streak"}</small></div><div><b>${sat}</b><small>${sat===1?"day":"days"} practiced</small></div><div><b>${Math.round(mins)}</b><small>${progressTotals.minutes===1?"minute":"minutes"}</small></div>`;
+  const monthName=esc(calMonth.toLocaleDateString(undefined,{month:"long"}));
+  $("calStats").innerHTML=`<div><b>${progressTotals.run}</b><small>${current?"day streak":"current streak"}</small></div><div><b>${sat}</b><small>${sat===1?"day":"days"} practiced<br>in ${monthName}</small></div><div><b>${progressTotals.minutes}</b><small>${progressTotals.minutes===1?"minute":"minutes"} sat<br>in ${monthName}</small></div>`;
   $("goalWrap").hidden=!g;if(g){$("goalBar").style.width=Math.min(100,wk/g*100)+"%";
     $("goalNote").textContent=wk>=g?`Weekly goal met: ${wk} of ${g} days. Lovely.`:`This week: ${wk} of ${g} days. ${g-wk} to go.`}
   const sel=calSel&&h[calSel];
