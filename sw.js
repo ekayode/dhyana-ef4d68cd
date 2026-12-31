@@ -1,9 +1,9 @@
 // Offline support. App files: network first (so updates show on the next open), cache when offline.
 // Fonts: cache first, saved the first time they load.
 // Bump VERSION whenever you change any app file so phones refresh their saved copy.
-const VERSION = "sp-v78-engagement";
+const VERSION = "sp-v79-practice-circle";
 const PRACTICES = ["signature", "nidra", "kriya", "metta", "vipassana", "sohum", "trataka"]; // same list as content/practices.json
-const APP = ["images/garden.webp","images/courtyard.webp","images/ritual.webp","images/card.woff","images/card_Italic.woff","./", "index.html", "styles.css", "brand.css", "lib/guru-context.js", "app.js", "analytics.js", "scenes.js", "music.js", "content/days.json", "content/daily.json", "content/practices.json",
+const APP = ["images/garden.webp","images/courtyard.webp","images/ritual.webp","images/card.woff","images/card_Italic.woff","./", "index.html", "styles.css", "brand.css", "lib/guru-context.js", "lib/practice-circle.js", "lib/practice-circle-ui.js", "app.js", "analytics.js", "scenes.js", "music.js", "content/days.json", "content/daily.json", "content/practices.json",
   ...PRACTICES.map(id => `content/practices/${id}.json`), "content/breathwork.json", "manifest.webmanifest",
   "images/studio.jpg", "images/brand/dhyana-wordmark.woff", "images/brand/dhyana-kosha-mark.webp", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"];
 const fresh = u => new Request(u, { cache: "reload" }); // skips the browser's HTTP cache, which can still hold the previous version
@@ -47,3 +47,4 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => save(req, res))));
   }
 });
+
