@@ -68,3 +68,12 @@ Host the folder on any HTTPS static host (GitHub Pages, Netlify, Cloudflare Page
 - `bell()` / `tone()`: synthesized sine tones (AVAudioEngine), and `say()` (AVSpeechSynthesizer).
 
 What native adds: audio and timing that keep running with the phone locked (background audio mode).
+
+
+## The Practice Circle
+
+Open **Progress → The Practice Circle** or the menu shortcut. Weekly, monthly and yearly top-10 rankings use meditation minutes (not breathwork), logged yoga sessions and unique active days across logged practice types. All scores are self-reported. Sauna is not a competitive category. The existing manual Practice Together partner commitment is unchanged.
+
+Sharing is private by default. Public sharing publishes a chosen display name and period-level aggregates to the community. Circle-only sharing publishes the same aggregates only to joined invite-only circles; private mode removes shared scores and names when the server confirms the save. Create and join circles with a private invitation code; owners can rotate their code or close their circle. Users can leave circles or delete their online profile without deleting local history.
+
+The separate service is https://dhyana-practice-circle.delicatejay9.chatgpt.site. The client uses an anonymous, randomly generated per-device credential stored outside the ordinary practice-history backup; it is not linked to a sign-in account. Clearing browser data or switching devices will not recover the online profile. No raw practice history is sent. The leaderboard is internet-dependent and reports unavailable rather than displaying fabricated or stale standings.

@@ -149,7 +149,7 @@ function showCount(){const h=histLoad(),st=streak(h),wk=weekDays(h),parts=[];
   if(st>1)parts.push(`${st}-day streak`);if(prefs.goal)parts.push(`${Math.min(wk,prefs.goal)} of ${prefs.goal} this week`);
   else if(readCount())parts.push(`${readCount()} today`);
   $("count").textContent=parts.join(" · ");
-  const k=karmaOf().total;$("karmaLvl").textContent=levelOf(k).name;$("karmaPts").textContent=fmtK(k);renderMe()}
+  const k=karmaOf().total;$("karmaLvl").textContent=levelOf(k).name;$("karmaPts").textContent=fmtK(k);renderMe();window.PracticeCircleUI?.schedule()}
 // The name and its initials, wherever they show: greeting, avatar, drawer.
 const initials=n=>n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
 function renderMe(){const n=(prefs.name||"").trim(),k=karmaOf().total;
@@ -358,7 +358,7 @@ function drawProgressCard(canvas,story,card,bg,i){
   function saveEntries(next){
     try{localStorage.setItem("sp-house-sessions",JSON.stringify(next))}
     catch(e){status("Unable to save this change on your device.");return}
-    entries=next;duration.value="";preview();
+    entries=next;duration.value="";preview();window.PracticeCircleUI?.schedule();
   }
   $("logSession").onsubmit=e=>{
     e.preventDefault();
@@ -1251,7 +1251,7 @@ function go(name){if(!PAGES[name])name="home";
   document.body.dataset.page=name;
   if(name==="today")renderQuote();
   if(name==="breath")renderBreath();
-  if(name==="calendar"){calMonth=new Date();calMonth.setDate(1);calSel=null;renderCal();renderKarma();renderTogether()}
+  if(name==="calendar"){calMonth=new Date();calMonth.setDate(1);calSel=null;renderCal();renderKarma();renderTogether();window.PracticeCircleUI?.refresh()}
   if(name==="settings")renderSettings();
   if(name==="home")render();
   try{history.replaceState(null,"",name==="home"?location.pathname:"#"+name)}catch(e){}
@@ -1456,3 +1456,4 @@ function hideSplash(){const el=$("splash"),wait=Math.max(0,900-(performance.now(
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.hidden=true,500)},wait)}
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$("install").classList.add("show");
 if(!isApp&&"serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
