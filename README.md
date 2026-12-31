@@ -1,4 +1,4 @@
-# dhyana STUDIOS
+# dhyana Studios
 
 A daily meditation app, installable from the home screen. (It began as "Seven Pools".) Practices: The Rising (`signature`, the signature sit: up through all seven chakras, root to crown, in one sit), the seven chakras (one pool per weekday, from Aang's seven chakras with Guru Pathik), Yoga Nidra, Mindful meditation (id `kriya`, following Isha Kriya), Metta, a Vipassana-style body scan, So Hum and Trataka. Each practice has its own cycle (for example 90 days of Mindful meditation) and tracks the days you've sat. Every sit earns karma points (more for streaks, weekly goals and trying new practices) and counts toward 25 badges for streaks, months of practice, totals and exploring. Both are worked out from the sit history each time, so they match the calendar; the rules are `KARMA`, `LEVELS` and `BADGES` in `app.js`.
 
@@ -8,9 +8,9 @@ A daily meditation app, installable from the home screen. (It began as "Seven Po
 - `content/daily.json`: the Today tab's quotes and intentions, one per day in a fixed rotation. Add or edit entries freely.
 - `content/practices.json` and `content/practices/<id>.json`: every other practice. Each file holds its facts, cycles, the steps for Guided and No guidance, and every spoken line. An optional `pace` (`pause`, `stretch`, `gap`, `slower`) slows a practice's delivery: the app lengthens the pauses inside each recording as it loads and spaces lines evenly; Yoga Nidra uses it. Steps marked `flex` stretch or shrink when someone picks a different time (5 min to 2 hours); the rest keep their length. A new practice is a new file plus its id in `practices.json` and in `PRACTICES` in `sw.js`.
 - Easy start (top of Home): choose a preferred 5, 10, or 20 minutes, then tap a feeling or "Surprise me". The app picks a suitable sit for the time of day and displays its actual length; breathwork stays at 5 minutes or its lower limit, and the app avoids repeating the most recent pick where alternatives exist. The choices are `EASY` in `app.js`, by feeling and part of the day.
-- `app.js`: screens, session timing, bells, breath tones and voice cues. The guided opening uses the current day’s intention from `content/daily.json` and the device’s speech voice.
+- `app.js`: screens, session timing, bells, breath tones and voice cues. Guided openings are time-aware and use the existing recorded voice where available. See `lib/guru-context.js` and [the engineering handoff](HANDOFF.md).
 - `images/studio.jpg`: crop of Dhyana’s Sound room mood study.
-- `styles.css`, `index.html`: layout.
+- `styles.css`, `index.html`, `brand.css`: layout and shared brand.
 - `manifest.webmanifest`, `sw.js`, `icons/`: what makes it installable and work offline. `swift tools/icon.swift` redraws the icon on macOS.
 - `content/breathwork.json`: the Breathwork library, 28 exercises that each run as a whole sit. Each has its `pattern` of phases as `[type, seconds, label]` (type is `in`, `out`, `hold`, `holdout`, `pump` or `free`; a `left` or `right` label also picks the nostril cue), written details, the goals it suits (`tags`), its technique (`tech`), where it works (`where`) and an optional `max` number of minutes. The Filters sheet is `BW_FILTERS` in `app.js`. Each also has an `intro`, the guru's spoken introduction (what it is, what it helps, how to do it), played before the breathing when guidance is on. The breath cues reuse the ones already recorded, so a new exercise needs only its intro recorded (`node tools/voice.mjs record <voiceId>` picks it up).
 - `audio/`: the voice recordings (ElevenLabs, designed voice "Guru Pathik", model Eleven v4), listed in `audio/clips.json`.
@@ -28,10 +28,10 @@ node tools/voice.mjs record DJEpQQM0TKKRXElYuZUn
 
 Any line `x` can have variants `x__2`, `x__3`… next to it in the same file. Each sit picks one, only from recorded ones once recordings exist, and avoids the ones used in the last few sits, so a second or third sit on the same day sounds different. On top of that, decided afresh each sit (shared lines are in `common` in `content/days.json`):
 
-- `again*`: said often when you've already sat today. Otherwise `tod_<morning|midday|afternoon|evening|night>*` sometimes, before or after the opening line. A repeat sit also often skips the spoken intention, leaving it on screen.
+- `tod_<morning|midday|afternoon|evening|night>*`: selected by device-local time and daily temperament. Morning uses the daily intention; afternoon/evening/night use an appropriate recorded reflection, not a morning task. A repeat morning sit can leave the daily intention on screen.
 - `posture*`: the full posture or hands instruction at the start, and `posture_soft*` (`posture_lying*` for Yoga Nidra) as a nudge a few minutes in; either, both or neither. Practices that teach their own posture (`"posture": "taught"`, and the chakras) only get the later nudge.
 - `in_d`, `in_e`, `out_d`, `out_e`: breath cues where the guru breathes audibly (`[inhales slowly]`, `[exhales slowly]`, `[sighs]` are Eleven v4 audio tags), used now and then among the plain ones.
-- `bye_<time of day>*`: sometimes added after the last words.
+- `bye_<time of day>*`: selected at the end of each guided session, even if the period changed during it.
 
 ### Silence and check-ins
 
@@ -42,6 +42,10 @@ Every practice has a short beginner breathing step (`warmup`, or its own breath 
 The full script is about 16,500 characters (chakras about 3,900, the other practices about 12,500). Lines without a recording fall back to the device's own voice.
 
 After changing any file, bump `VERSION` in `sw.js` so phones pick up the update.
+
+## Engineering handoff
+
+See [HANDOFF.md](HANDOFF.md) for the architecture, local testing, iOS packaging, and the proposed incremental module boundaries. Run `npm test` for the guru-context tests.
 
 ## Run locally
 

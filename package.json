@@ -4,6 +4,7 @@
   "private": true,
   "description": "Dhyana as an iPhone app: the same web app, packaged with Capacitor.",
   "scripts": {
+    "test": "node --test tests/*.test.cjs",
     "www": "node tools/www.mjs",
     "ios:sync": "npm run www && npx cap sync ios"
   },
