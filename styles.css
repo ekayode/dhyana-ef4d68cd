@@ -293,16 +293,10 @@ button.badge:hover{border-color:var(--line)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:30;max-width:min(90vw,420px);
   background:var(--fg);color:var(--bg);border-radius:999px;padding:12px 18px;font-size:14px;font-weight:600;box-shadow:var(--shadow);animation:up .3s ease;cursor:pointer}
 
-/* Opening screen and first-open welcome */
-#splash{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;color:#fff;
-  background:linear-gradient(180deg,#1e1b3e 0%,#3b3a7a 38%,#c98b6b 78%,#f1c48f 100%)}
-#splash{z-index:95;transition:opacity .5s ease}
-#splash.out{opacity:0;pointer-events:none}
-#splash .glow{position:absolute;left:50%;top:44%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgb(255 236 200 / .55),transparent 65%)}
-#splash .word{position:relative;font-family:var(--display);font-size:46px;letter-spacing:-.01em}
+/* Opening screen and first-open welcome: shared brand.css owns the splash. */
 .field{appearance:none;font:inherit;font-size:17px;border-radius:16px;padding:14px 16px;width:100%}
 .field{border:1px solid var(--line);background:var(--sunk);color:var(--fg)}
-@media (prefers-reduced-motion: reduce){#splash{transition:none}}
+
 
 /* Menu drawer */
 .scrim{position:fixed;inset:0;z-index:60;background:rgb(10 10 12 / .4);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fade .2s ease}
@@ -625,12 +619,6 @@ body[data-page="breath"]{background:var(--page)}
   --bg:#11100f;--surface:#1c1917;--sunk:#28231f;--fg:#f5efe5;--muted:#bdb0a2;
   --line:#3a312a;--paper:#1c1917;--page:#11100f;--mailbg:#151310;
 }
-.studioWordmark,#splash .word{
-  font-family:Georgia,serif;font-size:32px;font-style:italic;font-weight:400;
-  letter-spacing:-.08em;line-height:1;
-}
-#splash{background:#11100f;color:#f7f5ef}
-#splash .word{font-size:61px}
 .homeTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;min-height:44px;gap:6px}
 .studioWordmark{justify-self:center}
 #pHome .greet{
@@ -743,13 +731,7 @@ body[data-page="breath"]{background:var(--page)}
   --line:#473b2b;--paper:#201b15;--page:#151310;--mailbg:#191610;
   --studio-gold:#d3ae70;--studio-gold-strong:#e1b977;
 }
-/* The Studios lockup follows the House identity: a classic lowercase italic
-   and a smaller, restrained uppercase descriptor on a shared baseline. */
-.studioWordmark,#splash .word{display:inline-flex;align-items:baseline;gap:.23em;white-space:nowrap;letter-spacing:0;font-style:normal;line-height:1.1}
-.studioWordmark i,#splash .word i{font-family:Baskerville,"Iowan Old Style",Georgia,serif;font-size:1em;font-style:italic;font-weight:400;letter-spacing:.012em;line-height:1.1}
-.studioWordmark>span,#splash .word>span{font-family:var(--body);font-style:normal;font-size:.43em;letter-spacing:.105em;font-weight:500;line-height:1.1}
-.studioWordmark{font-size:clamp(23px,7vw,30px);justify-self:start}
-#splash .word{font-size:clamp(36px,10vw,58px)}
+.studioWordmark{font-size:clamp(21px,6vw,28px);justify-self:start}
 #pHome{gap:15px}
 #pHome .homeTop{gap:8px;grid-template-columns:auto minmax(0,1fr) auto}
 #pHome .homeTop .flat{width:34px;height:36px;background:transparent;border:none}
@@ -798,13 +780,12 @@ body[data-page="breath"]{background:var(--page)}
 #pHome .hero{scroll-margin-top:18px}
 :root[data-theme="dark"] .tabs{background:#181510;border-color:var(--line)}
 :root[data-theme="dark"] .tabs button[aria-current="page"]{color:#e1b977}
-@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:clamp(22px,7.4vw,27px);gap:.2em}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
+@media(max-width:375px){#pHome .homeTop{gap:4px}.studioWordmark{font-size:clamp(19px,6vw,23px)}#pHome .homeRight .karmaBtn{padding:5px 6px}#pHome .homeRight{gap:4px}}
 /* Resize the lockup within its own available header space; the menu, balance
    and avatar never have to compete with the wordmark at small phone widths. */
 @supports (container-type:inline-size){
   #pHome .studioWordmark{container-type:inline-size;justify-self:stretch;gap:4px}
-  #pHome .studioWordmark i{font-size:min(34px,19.1cqi)}
-  #pHome .studioWordmark>span{font-size:min(13.8px,7.9cqi)}
+  #pHome .studioWordmark i,#pHome .studioWordmark>.dhyana-name{font-size:min(29px,16cqi)}
 }
 @media(max-width:340px){
   #pHome .homeTop{grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
@@ -822,8 +803,8 @@ body[data-page="breath"]{background:var(--page)}
 }
 @media(max-width:340px){
   #pHome .studioWordmark{flex-direction:column;align-items:flex-start;gap:0}
-  #pHome .studioWordmark i{font-size:25px}
-  #pHome .studioWordmark>span{font-size:10px;letter-spacing:.145em}
+  #pHome .studioWordmark i{font-size:19px}
+  #pHome .studioWordmark>.dhyana-name{font-size:19px;letter-spacing:0}
 }
 
 .progressHeading{margin-bottom:14px}
@@ -842,6 +823,7 @@ body[data-page="breath"]{background:var(--page)}
 #progressStatus:empty{display:none}
 #progressManual{min-height:85px;font-size:16px}
 
+/* CardSerif is retained for share artwork; brand.css loads the same local faces. */
 @font-face{font-family:CardSerif;src:url(images/card.woff)}
 @font-face{font-family:CardSerif;src:url(images/card_Italic.woff);font-style:italic}
 #cardRail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}

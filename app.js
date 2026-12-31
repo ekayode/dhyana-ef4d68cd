@@ -589,6 +589,8 @@ const GAP=1.8; // seconds of quiet between consecutive lines
 const buffers={}, voiceQ=[];
 let speaking=false, gapTimer=null, curSrc=null, rot={in:0,out:0};
 function clipId(key,d=DAYS[cur]){
+  const safe=!bw&&GuruContext.lateLine(prefs.practice,key,GuruContext.periodAt());
+  if(safe)return safe;
   if(bw)return key==="intro"?`bw-${bw.id}-intro`:bwCueId(key,rot); // breathwork reuses the cues already recorded
   if(key==="in"||key==="out")return "common-"+cueKey(key);
   return vary(baseClipId(key,d))}
@@ -616,13 +618,24 @@ function cueKey(dir){const n=rot[dir]++,plain=`${dir}_${"abc"[n%3]}`;
   const loud=Object.keys(DATA.common).filter(k=>new RegExp(`^${dir}_[d-z]$`).test(k)&&rec("common-"+k));
   const was=rot["loud_"+dir];
   if(n<1||!loud.length||!chance(.2)||was!=null&&n-was<3)return plain;rot["loud_"+dir]=n;return loud[Math.floor(Math.random()*loud.length)]}
-const TOD=h=>h<4?"night":h<11?"morning":h<14?"midday":h<18?"afternoon":h<22?"evening":"night";
-// What the guru adds around the opening line, decided afresh each sit:
-// - back again today: often says so; otherwise sometimes mentions the time of day, before or after settling you
-// - posture: at the start, a few minutes in, both, or not at all (practices that teach their own posture get only the later nudge)
-function openingPlan(){const ids=[],settle=pickSettle(),satToday=(histLoad()[dateKey()]||[]).length>0,tod="common-tod_"+TOD(new Date().getHours());
-  const again=satToday&&chance(.55)?extra("common-again"):null,time=!again&&chance(satToday?.25:.4)?extra(tod):null;
-  if(again)ids.push(again,settle);else if(time&&chance(.5))ids.push(time,settle);else ids.push(settle,...(time?[time]:[]));
+// Local time and a consistent daily temperament. Selection is kept separate from audio playback.
+let guruSession=null;
+function guruClip(kind,context){
+  const key=`sp-guru-${kind}-${kind==="settle"?"all":context.period}`;
+  let recent=[];try{recent=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}
+  if(!Array.isArray(recent))recent=[];
+  const id=GuruContext.choose(kind,context,{available:id=>clipText(id)!=null&&rec(id),recent});
+  if(id)try{localStorage.setItem(key,JSON.stringify([id,...recent.filter(x=>x!==id)].slice(0,2)))}catch(e){}
+  return id;
+}
+function openingPlan(context,contextIsIntention){
+  const ids=[],settle=pickSettle(context),satToday=(histLoad()[dateKey()]||[]).length>0;
+  // A context intention is delivered after settling; otherwise say the greeting now.
+  const time=contextIsIntention?null:guruClip("greeting",context);
+  if(time)ids.push(time);if(settle)ids.push(settle);
+  // Repeated sessions still acknowledge local time. Keep the welcome brief.
+  if(satToday&&!time&&!contextIsIntention&&chance(.35)){const again=extra("common-again");if(again)ids.unshift(again)}
+  if(bw)return ids;
   const p=P(),kind=p?p.posture:"taught",r=Math.random(),lying=kind==="lying";
   const start=!kind&&r<.4,later=kind?r<.55:r>=.4&&r<.8||(start&&chance(.3));
   if(start){const x=extra("common-posture");if(x)ids.push(x)}
@@ -676,6 +689,7 @@ function tend(){if(!CLIPS)return;tendUsed=new Set();tendN=Math.floor(Math.random
     s.lines.push(...add);s.lines.sort((a,b)=>a[0]-b[0]);ids.push(...add.map(l=>l[1].slice(1)))});
   loadClips(ids)}
 function clipText(id){const [pfx,...rest]=id.split("-"),key=rest.join("-");
+  if(pfx==="daily")return QUOTES[Number(key)]?.say;
   if(pfx==="common")return DATA.common[key];
   if(pfx==="bw"){const x=BW.find(b=>b.id===key.replace(/-intro$/,""));return x&&x.intro}
   const p=PR[pfx];if(p){const m=key.match(/^d(\d+)-(.+)$/);return m?p.days[m[1]-1].say[m[2]]:p.say[key]}
@@ -771,32 +785,31 @@ function begin(){
   wakeAudio();loadClips(sessionClipIds());stopVoice();heldLines=[];if(prefs.music)musicStart(ac());
   sceneStart(prefs.scene,!!bw);
   const withGuidance=bw?prefs.bwVoice:guided();
-  // Today's intention, drawn from the quote of the day. In a guided sit the guru first settles you ("put the phone down"),
-  // leaves a long quiet, then offers the intention in his recorded voice, leaves a few more quiet seconds, and the first step begins.
-  // Without his voice the intention simply sits on screen while you settle.
-  // Every guided sit and breathwork session gets it, except the seven chakras, whose first step already sets an intention.
-  const q=withGuidance&&(bw||P())?quoteFor(new Date()):null,intention=q?q.intention:"",introId=q?`daily-${QUOTES.indexOf(q)}`:"",
-    // A later sit the same day: the intention is often left on screen rather than spoken again.
-    spoken=introId&&prefs.voice&&CLIPS&&CLIPS.clips[introId]&&!((histLoad()[dateKey()]||[]).length&&chance(.6));
+  // Use the device's local time on every Begin, not the last opening of the app.
+  // Morning gets the daily quote's original recorded intention. Later in the day,
+  // the existing guru's time-appropriate recorded reflection replaces future-facing tasks.
+  guruSession=GuruContext.contextAt();
+  const morning=GuruContext.allowsDayIntention(guruSession.period);
+  const q=withGuidance&&morning&&(bw||P())?quoteFor(new Date()):null;
+  const contextId=withGuidance&&!morning?guruClip("greeting",guruSession):null;
+  const introId=q?`daily-${QUOTES.indexOf(q)}`:contextId;
+  const intention=q?q.intention:contextId?GuruContext.displayText(clipText(contextId)):"";
+  const repeatMorning=q&&(histLoad()[dateKey()]||[]).length&&chance(.6);
+  const spoken=!!(introId&&prefs.voice&&rec(introId)&&!repeatMorning);
   intro=spoken?{id:introId,text:intention,state:"wait",t:0}:null;
   if(spoken)loadClips([introId]);
   $("sit").hidden=false;$("sitLive").hidden=false;$("sitPause").hidden=false;$("paused").hidden=true;
   showOpeningIntention("");$("sitIntention").textContent=intention||"";$("sitIntention").hidden=!intention||!!spoken;
   segI=-1;segElapsed=0;inSession=true;done=false;run();keepAwake();drawClock();
-  if(withGuidance&&prefs.voice){queueSettle(bw?[pickSettle()]:openingPlan());if(!bw)tend()}
+  if(withGuidance&&prefs.voice){queueSettle(openingPlan(guruSession,!!contextId&&spoken));if(!bw)tend()}
 }
 let intro=null; // the spoken intention: wait (settling) → speak → after (a few quiet seconds) → first step
 const INTRO_AT=20,INTRO_AFTER=6; // seconds into settling when the guru offers it, and the quiet after it
 const settleLen=()=>intro?Math.max(SETTLE,INTRO_AT):SETTLE;
-// The opening line changes from sit to sit: any common "settle", "settle_2", "settle_3"... line, never the same one twice in a row.
-// Once recordings exist, only recorded lines are used, so the guru's own voice never switches to the phone's.
-function pickSettle(){
-  const all=Object.keys(DATA.common).filter(k=>/^settle(_\d+)?$/.test(k)).map(k=>"common-"+k),
-    recorded=CLIPS?all.filter(id=>CLIPS.clips[id]):all,pool=recorded.length?recorded:all;
-  let lastId="";try{lastId=localStorage.getItem("sp-lastSettle")||""}catch(e){}
-  const fresh=pool.length>1?pool.filter(id=>id!==lastId):pool,id=fresh[Math.floor(Math.random()*fresh.length)]||"common-settle";
-  try{localStorage.setItem("sp-lastSettle",id)}catch(e){}
-  return id}
+// Pick from the existing recorded lines, biased toward the session's daily temperament.
+function pickSettle(context=guruSession||GuruContext.contextAt()){
+  return guruClip("settle",context)||"common-settle";
+}
 function queueSettle(ids){
   const gen=voiceGen;loadClips(ids);
   setTimeout(()=>{if(gen===voiceGen&&running&&segI<0)speak(ids)},600);
@@ -828,8 +841,14 @@ function tick(){
     }
   }
 }
-function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;if(!bw&&guided()&&prefs.voice){const last=[clipId("complete")],bye=chance(.35)&&extra("common-bye_"+TOD(new Date().getHours()));
-    if(bye)last.push(bye);setTimeout(()=>speak(last),4200)}
+function finish(){stop();stopVoice();musicStop(8);inSession=false;bell(3);$("bwCue").hidden=true;
+  if((bw?prefs.bwVoice:guided())&&prefs.voice){
+    // Re-evaluate at the end: a sit that began before bedtime can finish at night.
+    const context={...GuruContext.contextAt(),tone:guruSession?.tone||GuruContext.toneAt()};
+    const last=bw?[]:[clipId("complete")],bye=guruClip("bye",context);
+    if(bye)last.push(bye);const gen=voiceGen;loadClips(last);
+    if(last.length)setTimeout(()=>{if(gen===voiceGen&&!inSession)speak(last)},4200);
+  }
   const k0=karmaOf().total,b0=new Set(earned());
   histAdd(bw?"breath":prefs.practice,bw?bwMins:Math.round(total()/30)/2,bw&&bw.id,!bw&&prefs.practice==="chakras"&&DAYS[cur]?DAYS[cur].dow:null);
   const p=bw?null:P();if(p){logSit(p);render()}done=true;drawClock();showCount();
