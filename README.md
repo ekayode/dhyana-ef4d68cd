@@ -77,3 +77,9 @@ Open **Progress → The Practice Circle** or the menu shortcut. Weekly, monthly 
 Sharing is private by default. Public sharing publishes a chosen display name and period-level aggregates to the community. Circle-only sharing publishes the same aggregates only to joined invite-only circles; private mode removes shared scores and names when the server confirms the save. Create and join circles with a private invitation code; owners can rotate their code or close their circle. Users can leave circles or delete their online profile without deleting local history.
 
 The separate service is https://dhyana-practice-circle.delicatejay9.chatgpt.site. The client uses an anonymous, randomly generated per-device credential stored outside the ordinary practice-history backup; it is not linked to a sign-in account. Clearing browser data or switching devices will not recover the online profile. No raw practice history is sent. The leaderboard is internet-dependent and reports unavailable rather than displaying fabricated or stale standings.
+
+## Next iOS build and account sync
+
+The next native build includes Practice Circle (PR #3) via shared web assets. Run `npm ci`, `npm test` and `npm run ios:sync` before building/signing in Xcode. Packaging validates referenced local assets and confirms the native bundle matches source, including both Practice Circle modules; `npm run ios:verify` can recheck the Capacitor copy. Native iOS verification and distribution still require an authorized Apple/Xcode build; the web release does not update installed apps.
+
+Cross-device progress and circle membership are mandatory for the user-account release, not available in the current anonymous device-specific implementation. See [account sync architecture and release checks](docs/account-progress-sync.md) and [tracking issue #4](https://github.com/ekayode/dhyana-ef4d68cd/issues/4). Private sync and public sharing remain separate choices.
